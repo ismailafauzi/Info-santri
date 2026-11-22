@@ -1,269 +1,702 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Portal Wali Santri - Al-Bashiroh</title>
-<link rel="icon" type="image/jpeg" href="logo.jpg">
-<style>
-  :root {
-    --hijau-tua: #0f766e;
-    --hijau-muda: #14b8a6;
-    --bg-terang: #e6f7f5;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-    background: linear-gradient(to top, var(--hijau-tua) 0%, var(--hijau-muda) 30%, var(--bg-terang) 100%);
-    background-attachment: fixed;
-    min-height: 100vh;
-    padding: 1.5rem 0.8rem;
-  }
-  .container {
-    max-width: 680px;
-    margin: 0 auto;
-    background: rgba(255,255,255,0.95);
-    backdrop-filter: blur(4px);
-    border-radius: 24px;
-    padding: 1.2rem 1.4rem 1.6rem 1.4rem;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-  }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Portal Tabungan & Mutasi Santri - Al-Bashiroh</title>
+  <link rel="icon" type="image/png" href="logo-albashiroh.png">
 
-  /* BANNER HIJAU AWAL */
-  .banner-wali {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: linear-gradient(135deg, var(--hijau-tua) 0%, var(--hijau-muda) 100%);
-    border-radius: 28px; padding: 1.8rem 1.2rem; margin-bottom: 1.2rem; color: white;
-    box-shadow: 0 8px 24px rgba(15,118,110,0.35); text-align: center;
-  }
-  .banner-wali img {
-    width: 68px; height: 68px; border-radius: 50%; object-fit: cover;
-    border: 3px solid rgba(255,255,255,0.4); margin-bottom: 0.5rem;
-  }
-  .banner-wali h1 { font-size: 1.4rem; font-weight: 700; margin: 0.2rem 0 0.1rem 0; }
-  .banner-wali .sub-judul { font-size: 0.95rem; font-weight: 600; margin: 0.1rem 0; opacity: 0.95; }
-  .banner-wali .deskripsi { font-size: 0.85rem; opacity: 0.85; margin-top: 0.2rem; }
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  /* 3 KOLOM TAB NAVIGASI DI ATAS */
-  .menu-3-kolom {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.5rem;
-    margin-bottom: 1.2rem;
-    background: #f0fdfa;
-    padding: 0.4rem;
-    border-radius: 16px;
-    border: 1px solid #ccfbf1;
-  }
-  .btn-kolom {
-    padding: 0.75rem 0.3rem;
-    font-size: 0.85rem;
-    font-weight: 700;
-    border-radius: 12px;
-    background: transparent;
-    color: var(--hijau-tua);
-    border: none;
-    cursor: pointer;
-    text-align: center;
-    transition: all 0.2s ease;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.3rem;
-  }
-  .btn-kolom.active {
-    background: var(--hijau-tua);
-    color: white;
-    box-shadow: 0 4px 12px rgba(15,118,110,0.25);
-  }
+  <style>
+    :root {
+      --primary: #047857;
+      --primary-light: #10b981;
+      --primary-dark: #064e3b;
+      --accent-blue: #2563eb;
+      --accent-amber: #d97706;
+      --bg-body: #f5f3ef;
+      --bg-card: #ffffff;
+      --bg-subtle: #faf8f5;
+      --border-color: #e2ded7;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
+    }
 
-  .kartu-form, .kartu-santri, .kartu-upload {
-    background: white; border: 1px solid #e5e7eb; border-radius: 20px;
-    padding: 1.2rem; margin-bottom: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-  }
-  label { font-size: 0.95rem; font-weight: 600; color: #111827; display: block; margin-bottom: 0.4rem; }
-  input[type="text"], input[type="date"], select, input[type="file"] {
-    width: 100%; font-size: 1rem; padding: 0.7rem; border-radius: 14px;
-    border: 1px solid #d1d5db; margin-bottom: 0.8rem; background: #fff;
-  }
-  button, .btn {
-    width: 100%; padding: 0.8rem 1rem; font-size: 1.05rem; font-weight: 600;
-    border-radius: 16px; background-color: var(--hijau-tua); color: white; border: none;
-    cursor: pointer; display: block; text-align: center; text-decoration: none;
-  }
-  button:hover, .btn:hover { background-color: #115e59; }
-  button:disabled { opacity: 0.6; cursor: not-allowed; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-  .info-box { background: #dbeafe; color: #1e3a5f; border-radius: 16px; padding: 1rem 1.2rem; margin-bottom: 1rem; line-height: 1.6; }
-  .error-box { background: #fee2e2; color: #991b1b; border-radius: 16px; padding: 0.9rem 1.1rem; margin-bottom: 1rem; }
-  .success-box { background: #d1fae5; color: #065f46; border-radius: 16px; padding: 0.9rem 1.1rem; margin-bottom: 1rem; }
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      padding: 16px 12px 36px 12px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
 
-  .kartu-santri .label { font-size: 0.8rem; color: #6b7280; text-transform: uppercase; letter-spacing: 0.03em; }
-  .kartu-santri .nilai-nama { font-size: 1.3rem; font-weight: 700; color: #111827; margin-top: 0.2rem; }
-  .kartu-santri .nilai-saldo { font-size: 1.7rem; font-weight: 800; color: var(--hijau-tua); margin-top: 0.2rem; }
+    .app-wrapper {
+      width: 100%;
+      max-width: 560px;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 20px 18px;
+      border: 1px solid var(--border-color);
+    }
 
-  h3 { text-align: left; color: #111827; margin-top: 0.5rem; }
-  .mode-tanggal { display: flex; gap: 1rem; margin-bottom: 0.8rem; }
-  .mode-tanggal label { display: flex; align-items: center; gap: 0.4rem; font-weight: 500; margin-bottom: 0; }
-  .mode-tanggal input[type="radio"] { width: auto; margin: 0; }
-  .rentang-wrapper { display: none; gap: 0.6rem; }
-  .rentang-wrapper.aktif { display: flex; }
-  .rentang-wrapper > div { flex: 1; }
+    /* HEADER CARD */
+    .header-card {
+      background: linear-gradient(145deg, #065f46 0%, #047857 100%);
+      color: #ffffff;
+      border-radius: var(--radius-md);
+      padding: 24px 16px;
+      text-align: center;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 20px rgba(4, 120, 87, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
 
-  .table-scroll { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; font-size: 0.9rem; }
-  th, td { text-align: left; padding: 0.6rem 0.5rem; border-bottom: 1px solid #e5e7eb; }
-  th { color: #6b7280; font-size: 0.78rem; text-transform: uppercase; }
+    .logo-wrapper {
+      width: 72px;
+      height: 72px;
+      background: #ffffff;
+      border-radius: 50%;
+      margin: 0 auto 12px auto;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
 
-  .badge { display: inline-block; padding: 0.2rem 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
-  .badge-lunas { background: #d1fae5; color: #065f46; }
-  .badge-belum { background: #fee2e2; color: #991b1b; }
-  .badge-pending { background: #fef3c7; color: #92400e; }
+    .logo-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+    }
 
-  .ringkas-spp { display: flex; gap: 0.6rem; margin-bottom: 0.8rem; flex-wrap: wrap; }
-  .ringkas-spp > div { flex: 1; min-width: 140px; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 14px; padding: 0.7rem 0.9rem; }
-  .ringkas-spp .l { font-size: 0.75rem; color: #6b7280; text-transform: uppercase; }
-  .ringkas-spp .v { font-size: 1.15rem; font-weight: 800; color: var(--hijau-tua); }
-  .ringkas-spp .v.merah { color: #b91c1c; }
+    .header-card h1 { font-size: 1.25rem; font-weight: 800; margin-bottom: 4px; }
+    .header-card h2 { font-size: 0.88rem; font-weight: 500; opacity: 0.92; margin-bottom: 6px; }
+    .header-card p { font-size: 0.75rem; opacity: 0.82; }
 
-  .wa-btn { background-color: #25D366; box-shadow: 0 4px 10px rgba(37,211,102,0.3); margin-top: 0.8rem; }
-  .wa-btn:hover { background-color: #1ebc59; }
-  .hidden { display: none !important; }
-  .spinner { text-align: center; padding: 1rem; color: #6b7280; }
-</style>
+    /* FORM PENCARIAN */
+    .form-section {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: #ffffff;
+      outline: none;
+      transition: all 0.2s ease;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+
+    .input-field:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3.5px rgba(4, 120, 87, 0.12);
+    }
+
+    .input-regular {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-main);
+      background: #ffffff;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .input-regular:focus { border-color: var(--primary); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(4, 120, 87, 0.22);
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* ALERT & INFO */
+    .info-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .alert-error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      text-align: center;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .alert-success {
+      background: #d1fae5;
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      text-align: center;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .spinner {
+      text-align: center;
+      padding: 16px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* KARTU PROFIL SANTRI */
+    .profile-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px 16px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .profile-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .santri-name {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .santri-class {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .saldo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .saldo-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 12px 10px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .saldo-card.jajan { border-top: 4px solid var(--accent-blue); }
+    .saldo-card.tabungan { border-top: 4px solid var(--primary-light); }
+
+    .saldo-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .saldo-amount {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* NAVIGASI 5 DASHBOARD (TERSEMBUNYI SEBELUM CARI UID) */
+    .nav-5-dashboard {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      background: #f0fdfa;
+      border: 1px solid #ccfbf1;
+      padding: 6px;
+      border-radius: var(--radius-md);
+      margin-bottom: 18px;
+    }
+
+    .nav-tab-btn {
+      background: transparent;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 9px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--primary-dark);
+      transition: all 0.2s ease;
+    }
+
+    .nav-tab-btn .icon { font-size: 1.15rem; }
+    .nav-tab-btn .label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      line-height: 1.15;
+      text-align: center;
+    }
+
+    .nav-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(4, 120, 87, 0.25);
+    }
+
+    /* KARTU KONTEN DASHBOARD */
+    .dashboard-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .section-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    /* FILTER TANGGAL */
+    .filter-options {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+
+    .filter-radio {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .date-range-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .date-range-group span {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* PILIHAN NOMINAL TOP UP DUITKU */
+    .nominal-presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-preset {
+      padding: 10px 6px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-preset.selected, .btn-preset:hover {
+      border-color: var(--primary);
+      background: #ecfdf5;
+      color: var(--primary-dark);
+    }
+
+    /* TABEL */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+      padding: 10px 8px;
+      font-size: 0.78rem;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--text-main);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* SPP RINGKASAN & BADGE */
+    .ringkas-spp {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ringkas-spp > div {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: var(--radius-sm);
+      padding: 10px;
+    }
+
+    .ringkas-spp .l { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; }
+    .ringkas-spp .v { font-size: 1.05rem; font-weight: 800; color: var(--primary); margin-top: 2px; }
+    .ringkas-spp .v.merah { color: #b91c1c; }
+
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; }
+    .badge-lunas { background: #d1fae5; color: #065f46; }
+    .badge-belum { background: #fee2e2; color: #991b1b; }
+    .badge-pending { background: #fef3c7; color: #92400e; }
+
+    .wa-btn {
+      background-color: #25D366;
+      box-shadow: 0 4px 10px rgba(37, 211, 102, 0.25);
+    }
+    .wa-btn:hover { background-color: #1ebc59; }
+
+    .hidden { display: none !important; }
+  </style>
 </head>
 <body>
 
-<div class="container">
-
-  <!-- BANNER HIJAU UTAMA (OTOMATIS HILANG SETELAH MASUK ID) -->
-  <div class="banner-wali" id="bannerHijau">
-    <img src="logo.jpg" alt="Logo Pesantren">
-    <h1>Portal Tabungan &amp; Mutasi Santri</h1>
-    <p class="sub-judul">Pondok Pesantren Al-Bashiroh Purwakarta</p>
-    <p class="deskripsi">Pantau saldo, riwayat jajan, dan tagihan SPP ananda dengan mudah</p>
+<div class="app-wrapper">
+  <!-- HEADER PORTAL -->
+  <div class="header-card" id="bannerUtama">
+    <div class="logo-wrapper">
+      <img src="logo-albashiroh.png" alt="Logo Al-Bashiroh" onerror="this.onerror=null; this.src='logo.jpg';">
+    </div>
+    <h1>Portal Tabungan & Mutasi Santri</h1>
+    <h2>Pondok Pesantren Al-Bashiroh Purwakarta</h2>
+    <p>Pantau saldo, top-up uang saku, dan tagihan SPP secara real-time</p>
   </div>
 
-  <div class="kartu-form">
-    <label for="uidInput">🔑 Nomor ID Kartu Santri</label>
-    <input type="text" id="uidInput" placeholder="Contoh: 1840474855">
-    <button id="btnCari">🔍 Cari Data Santri</button>
+  <!-- FORM PENCARIAN UID -->
+  <div class="form-section">
+    <div class="form-label"><span>🔑</span> Masukkan Nomor ID Kartu Santri</div>
+    <div class="input-group">
+      <input type="text" id="uidInput" class="input-field" placeholder="Contoh: 1840474855" inputmode="numeric">
+      <button id="btnCari" class="btn-primary"><span>🔍</span> Cari Data Santri</button>
+    </div>
   </div>
 
+  <!-- PESAN SAMBUTAN AWAL -->
   <div id="pesanAwal" class="info-box">
     <i>Ahlan wa Sahlan</i>, <b>Bapak/Ibu Wali Santri</b>.<br><br>
-    Silakan masukkan Nomor ID Kartu Ananda, lalu tekan tombol <b>Cari Data Santri</b> untuk melihat saldo, riwayat mutasi jajan, dan tagihan SPP bulanan.<br><br>
+    Silakan masukkan Nomor ID Kartu Ananda, lalu tekan tombol <b>Cari Data Santri</b> untuk membuka menu layanan santri.<br><br>
     <i>Jazakumullahu khairan</i> atas kepercayaan yang diberikan.
   </div>
 
-  <div id="pesanError" class="error-box hidden"></div>
-  <div id="pesanSukses" class="success-box hidden"></div>
-  <div id="spinner" class="spinner hidden">Sedang mengambil data...</div>
+  <!-- NOTIFIKASI & LOADING -->
+  <div id="pesanError" class="alert-error hidden"></div>
+  <div id="pesanSukses" class="alert-success hidden"></div>
+  <div id="spinner" class="spinner hidden">⏳ Memuat data dari server...</div>
 
-  <!-- HASIL DASHBOARD UTAMA (MUNCUL SETELAH INPUT ID) -->
-  <div id="hasilWrapper" class="hidden">
+  <!-- ===================================================================== -->
+  <!-- SEMUA 5 DASHBOARD TERSEMBUNYI DI DALAM KONTAINER INI SAMPAI UID VALID -->
+  <!-- ===================================================================== -->
+  <div id="portalDashboardContainer" class="hidden">
 
-    <!-- 3 KOLOM MENU NAVIGASI DI ATAS -->
-    <div class="menu-3-kolom">
-      <button class="btn-kolom active" id="btnMutasi" onclick="gantiTab('mutasi')">
-        <span>📜</span>
-        <span>Cek Riwayat Jajan</span>
+    <!-- KARTU PROFIL & DUA SALDO (GABUNGAN INDEX 43) -->
+    <div class="profile-card">
+      <div class="profile-title">Informasi Santri</div>
+      <div id="namaSantri" class="santri-name">-</div>
+      <div id="kelasSantri" class="santri-class">Kelas: -</div>
+
+      <div class="saldo-grid">
+        <div class="saldo-card jajan">
+          <div class="saldo-label">Saldo Jajan</div>
+          <div id="saldoJajan" class="saldo-amount">Rp 0</div>
+        </div>
+        <div class="saldo-card tabungan">
+          <div class="saldo-label">Saldo Tabungan</div>
+          <div id="saldoTabungan" class="saldo-amount">Rp 0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MENU NAVIGASI 5 DASHBOARD -->
+    <div class="nav-5-dashboard" id="menuNavigasi5">
+      <button type="button" class="nav-tab-btn active" id="tabBtn-mutasi" onclick="bukaDashboard('mutasi')">
+        <span class="icon">📜</span>
+        <span class="label">Mutasi Jajan</span>
       </button>
-      <button class="btn-kolom" id="btnSpp" onclick="gantiTab('spp')">
-        <span>🧾</span>
-        <span>Cek Tagihan SPP</span>
+      <button type="button" class="nav-tab-btn" id="tabBtn-topup" onclick="bukaDashboard('topup')">
+        <span class="icon">💳</span>
+        <span class="label">Top-Up Duitku</span>
       </button>
-      <button class="btn-kolom" id="btnUpload" onclick="gantiTab('upload')">
-        <span>📤</span>
-        <span>Upload Bukti TF SPP</span>
+      <button type="button" class="nav-tab-btn" id="tabBtn-spp" onclick="bukaDashboard('spp')">
+        <span class="icon">🧾</span>
+        <span class="label">Tagihan SPP</span>
+      </button>
+      <button type="button" class="nav-tab-btn" id="tabBtn-upload" onclick="bukaDashboard('upload')">
+        <span class="icon">📤</span>
+        <span class="label">Upload Bukti</span>
+      </button>
+      <button type="button" class="nav-tab-btn" id="tabBtn-bantuan" onclick="bukaDashboard('bantuan')">
+        <span class="icon">💬</span>
+        <span class="label">Bantuan WA</span>
       </button>
     </div>
 
-    <!-- INFORMASI SANTRI -->
-    <div class="kartu-santri">
-      <div class="label">Nama Santri</div>
-      <div class="nilai-nama" id="namaSantri">-</div>
-      <div class="label" style="margin-top: 0.9rem;">Sisa Saldo Uang Saku</div>
-      <div class="nilai-saldo" id="saldoSantri">Rp 0</div>
-    </div>
-
-    <!-- ==================== TAB 1: RIWAYAT JAJAN ==================== -->
-    <div id="tabMutasi">
-      <div id="riwayatWrapper">
-        <h3>📅 Filter Tanggal</h3>
-        <div class="mode-tanggal">
-          <label><input type="radio" name="modeTanggal" value="satu_hari" checked> Per 1 Hari</label>
-          <label><input type="radio" name="modeTanggal" value="rentang"> Rentang Tanggal</label>
+    <!-- ==================== DASHBOARD 1: MUTASI JAJAN ==================== -->
+    <div id="dash-mutasi" class="dashboard-panel">
+      <div class="dashboard-card">
+        <div class="section-title">📅 Filter Tanggal Transaksi</div>
+        <div class="filter-options">
+          <label class="filter-radio">
+            <input type="radio" name="modeTanggal" value="satu_hari" checked> Per 1 Hari
+          </label>
+          <label class="filter-radio">
+            <input type="radio" name="modeTanggal" value="rentang"> Rentang Tanggal
+          </label>
         </div>
 
-        <div id="satuHariWrapper">
-          <input type="date" id="tanggalSatu">
+        <div id="wrapperSatuHari">
+          <input type="date" id="tanggalSatu" class="input-regular" style="margin-bottom:0;">
         </div>
 
-        <div id="rentangWrapper" class="rentang-wrapper">
-          <div><label>Dari</label><input type="date" id="tanggalAwal"></div>
-          <div><label>Sampai</label><input type="date" id="tanggalAkhir"></div>
+        <div id="wrapperRentang" class="date-range-group hidden">
+          <input type="date" id="tanggalAwal" class="input-regular" style="margin-bottom:0;">
+          <span>s/d</span>
+          <input type="date" id="tanggalAkhir" class="input-regular" style="margin-bottom:0;">
         </div>
-
-        <h3>📜 Riwayat Transaksi Jajan &amp; Top-Up</h3>
-        <p style="color:#6b7280; font-size:0.9rem; margin-top:-0.5rem;">Catatan penggunaan uang saku dan isi ulang saldo ananda:</p>
-        <div id="tabelRiwayat" class="table-scroll"></div>
-
-        <h3>📊 Total Transaksi Jajan Per Tanggal</h3>
-        <div id="tabelHarian" class="table-scroll"></div>
       </div>
 
-      <div id="tidakAdaRiwayat" class="info-box hidden">📭 Belum ada riwayat transaksi jajan atau top-up untuk kartu ini.</div>
+      <div id="riwayatWrapper">
+        <div class="dashboard-card">
+          <div class="section-title">📜 Riwayat Transaksi Jajan & Top-Up</div>
+          <div class="section-subtitle">Catatan penggunaan uang saku & isi ulang ananda</div>
+          <div id="tabelRiwayat" class="table-responsive"></div>
+
+          <div class="section-title" style="margin-top:10px;">📊 Rekap Total Per Tanggal</div>
+          <div id="tabelHarian" class="table-responsive" style="margin-bottom:0;"></div>
+        </div>
+      </div>
+
+      <div id="tidakAdaRiwayat" class="info-box hidden">📭 Belum ada riwayat transaksi untuk kartu ini.</div>
     </div>
 
-    <!-- ==================== TAB 2: TAGIHAN SPP ==================== -->
-    <div id="tabSpp" class="hidden">
-      <h3>🧾 Tagihan SPP Bulanan</h3>
-      <div id="ringkasSpp" class="ringkas-spp"></div>
-      <div id="tabelSpp" class="table-scroll"></div>
-      <div id="tidakAdaSpp" class="info-box hidden">📭 Belum ada data tagihan SPP untuk santri ini.</div>
-    </div>
+    <!-- ==================== DASHBOARD 2: TOP-UP DUITKU ==================== -->
+    <div id="dash-topup" class="dashboard-panel hidden">
+      <div class="dashboard-card">
+        <div class="section-title">💳 Top-Up Uang Saku Otomatis (Duitku)</div>
+        <div class="section-subtitle">Saldo uang saku akan bertambah otomatis setelah pembayaran QRIS / Virtual Account berhasil.</div>
 
-    <!-- ==================== TAB 3: UPLOAD BUKTI TF SPP ==================== -->
-    <div id="tabUpload" class="hidden">
-      <div class="kartu-upload">
-        <h3>📤 Form Upload Bukti Transfer</h3>
-        <p style="color:#6b7280; font-size:0.9rem; margin-bottom: 0.8rem;">Sudah transfer ke QRIS / Rekening Pondok? Unggah buktinya di sini agar diverifikasi oleh admin keuangan.</p>
-        
-        <label for="jenisBayar">Jenis Pembayaran</label>
-        <select id="jenisBayar">
-          <option value="SPP">Pembayaran SPP Bulanan</option>
-          <option value="Topup">Top-Up Uang Saku</option>
+        <label class="form-label" style="margin-top:8px;">Pilih Nominal Cepat</label>
+        <div class="nominal-presets">
+          <button type="button" class="btn-preset" onclick="pilihNominalTopup(25000, this)">Rp 25.000</button>
+          <button type="button" class="btn-preset" onclick="pilihNominalTopup(50000, this)">Rp 50.000</button>
+          <button type="button" class="btn-preset" onclick="pilihNominalTopup(100000, this)">Rp 100.000</button>
+          <button type="button" class="btn-preset" onclick="pilihNominalTopup(150000, this)">Rp 150.000</button>
+          <button type="button" class="btn-preset" onclick="pilihNominalTopup(200000, this)">Rp 200.000</button>
+          <button type="button" class="btn-preset" onclick="pilihNominalTopup(500000, this)">Rp 500.000</button>
+        </div>
+
+        <label for="inputNominalTopup" class="form-label">Atau Masukkan Nominal (Min. Rp 10.000)</label>
+        <input type="number" id="inputNominalTopup" class="input-regular" min="10000" step="1000" placeholder="Contoh: 50000">
+
+        <label for="metodeDuitku" class="form-label">Metode Pembayaran Duitku</label>
+        <select id="metodeDuitku" class="input-regular">
+          <option value="SP">QRIS (Semua E-Wallet & M-Banking)</option>
+          <option value="BC">BCA Virtual Account</option>
+          <option value="M2">Mandiri Virtual Account</option>
+          <option value="I1">BNI Virtual Account</option>
+          <option value="BR">BRI Virtual Account</option>
+          <option value="BT">Permata Virtual Account</option>
         </select>
 
-        <div id="keteranganBayarWrapper">
-          <label for="keteranganBayar">Keterangan / Bulan yang Dibayar</label>
-          <input type="text" id="keteranganBayar" placeholder="Contoh: SPP Oktober 2026 atau Top-Up Rp 100.000">
-        </div>
+        <label for="emailWaliTopup" class="form-label">Email / No. HP Wali (Untuk Bukti Bayar)</label>
+        <input type="text" id="emailWaliTopup" class="input-regular" placeholder="Contoh: wali@email.com atau 0812xxx">
 
-        <label for="fileBukti">File Bukti Transfer (Foto/PDF - Maks 5MB)</label>
-        <input type="file" id="fileBukti" accept="image/*,application/pdf">
+        <button type="button" id="btnProsesDuitku" class="btn-primary">⚡ Lanjut Bayar via Duitku</button>
 
-        <button id="btnSubmitUpload" style="background-color: #0d9488; margin-top: 0.5rem;">📤 Kirim Bukti Transfer</button>
+        <!-- AREA HASIL INVOICE / QR DUITKU -->
+        <div id="hasilInvoiceDuitku" class="info-box hidden" style="margin-top:14px; text-align:center;"></div>
       </div>
     </div>
 
-    <div class="info-box" style="margin-top: 1rem;">💡 Hubungi admin via WhatsApp jika verifikasi memerlukan waktu lebih lama.</div>
-    <a id="tombolWA" class="btn wa-btn" href="#" target="_blank">💬 Konfirmasi Transfer via Whatsapp</a>
-  </div>
+    <!-- ==================== DASHBOARD 3: TAGIHAN SPP ==================== -->
+    <div id="dash-spp" class="dashboard-panel hidden">
+      <div class="dashboard-card">
+        <div class="section-title">🧾 Tagihan SPP Bulanan</div>
+        <div class="section-subtitle">Rincian status pembayaran SPP bulanan ananda</div>
+        <div id="ringkasSpp" class="ringkas-spp"></div>
+        <div id="tabelSpp" class="table-responsive" style="margin-bottom:0;"></div>
+        <div id="tidakAdaSpp" class="info-box hidden">📭 Belum ada data tagihan SPP untuk santri ini.</div>
+      </div>
+    </div>
 
+    <!-- ==================== DASHBOARD 4: UPLOAD BUKTI TF ==================== -->
+    <div id="dash-upload" class="dashboard-panel hidden">
+      <div class="dashboard-card">
+        <div class="section-title">📤 Upload Bukti Transfer Manual</div>
+        <div class="section-subtitle">Jika melakukan transfer manual ke rekening pesantren, silakan unggah buktinya di sini untuk diverifikasi admin.</div>
+
+        <label for="jenisBayar" class="form-label">Jenis Pembayaran</label>
+        <select id="jenisBayar" class="input-regular">
+          <option value="SPP">Pembayaran SPP Bulanan</option>
+          <option value="Tabungan">Setoran Tabungan Santri</option>
+          <option value="Topup">Top-Up Uang Saku Manual</option>
+        </select>
+
+        <label for="keteranganBayar" class="form-label">Keterangan / Bulan yang Dibayar</label>
+        <input type="text" id="keteranganBayar" class="input-regular" placeholder="Contoh: SPP November 2026">
+
+        <label for="fileBukti" class="form-label">File Bukti Transfer (Foto/PDF - Maks 5MB)</label>
+        <input type="file" id="fileBukti" class="input-regular" accept="image/*,application/pdf">
+
+        <button type="button" id="btnSubmitUpload" class="btn-primary">📤 Kirim Bukti Transfer</button>
+      </div>
+    </div>
+
+    <!-- ==================== DASHBOARD 5: BANTUAN & KONFIRMASI WA ==================== -->
+    <div id="dash-bantuan" class="dashboard-panel hidden">
+      <div class="dashboard-card">
+        <div class="section-title">💬 Bantuan & Konfirmasi Admin Keuangan</div>
+        <div class="section-subtitle">Hubungi admin bendahara Pondok Pesantren Al-Bashiroh apabila membutuhkan verifikasi cepat atau kendala transaksi.</div>
+
+        <div class="info-box">
+          <b>Panduan Singkat:</b><br>
+          • <b>Top-Up Duitku:</b> Saldo uang saku masuk otomatis dalam 1–3 menit setelah pembayaran.<br>
+          • <b>Upload Bukti TF:</b> Diverifikasi oleh staf keuangan pada jam kerja (08.00 – 16.00 WIB).
+        </div>
+
+        <a id="tombolWA" class="btn-primary wa-btn" href="#" target="_blank">💬 Hubungi Admin via WhatsApp</a>
+      </div>
+    </div>
+
+  </div>
 </div>
 
-<!-- LIBRARY SUPABASE & LOGIKA JS -->
+<!-- SDK SUPABASE -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ==========================================
-// 1. KONFIGURASI SUPABASE
+// 1. KONFIGURASI SUPABASE & DUITKU
 // ==========================================
 const SUPABASE_URL = "https://ijipnnhgbzwatdzbdlek.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXBubmhnYnp3YXRkemJkbGVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgzMjc3NDIsImV4cCI6MjEwMzkwMzc0Mn0.TviHZ5O25ZSif9DawhcywKD9c3d4bv3yGnLPGk6iMAU";
+
+// Endpoint Supabase Edge Function / Backend untuk membuat transaksi Duitku
+const DUITKU_CREATE_INVOICE_URL = `${SUPABASE_URL}/functions/v1/duitku-topup`;
 const NOMOR_WA = "6285161999315";
 
 const NAMA_TABEL_SANTRI = "Data_Santri";
@@ -282,35 +715,25 @@ let sedangMencari = false;
 const NAMA_BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 
 // ==========================================
-// 2. PINDAH TAB 3 KOLOM ATAS
+// 2. NAVIGASI 5 DASHBOARD TERSEMBUNYI
 // ==========================================
-function gantiTab(namaTab) {
-  const tabMutasi = document.getElementById("tabMutasi");
-  const tabSpp = document.getElementById("tabSpp");
-  const tabUpload = document.getElementById("tabUpload");
+function bukaDashboard(namaDash) {
+  const daftarDash = ["mutasi", "topup", "spp", "upload", "bantuan"];
 
-  const btnMutasi = document.getElementById("btnMutasi");
-  const btnSpp = document.getElementById("btnSpp");
-  const btnUpload = document.getElementById("btnUpload");
+  daftarDash.forEach((item) => {
+    const panel = document.getElementById(`dash-${item}`);
+    const btn = document.getElementById(`tabBtn-${item}`);
+    if (panel) panel.classList.add("hidden");
+    if (btn) btn.classList.remove("active");
+  });
 
-  tabMutasi.classList.add("hidden");
-  tabSpp.classList.add("hidden");
-  tabUpload.classList.add("hidden");
+  const targetPanel = document.getElementById(`dash-${namaDash}`);
+  const targetBtn = document.getElementById(`tabBtn-${namaDash}`);
+  if (targetPanel) targetPanel.classList.remove("hidden");
+  if (targetBtn) targetBtn.classList.add("active");
 
-  btnMutasi.classList.remove("active");
-  btnSpp.classList.remove("active");
-  btnUpload.classList.remove("active");
-
-  if (namaTab === 'mutasi') {
-    tabMutasi.classList.remove("hidden");
-    btnMutasi.classList.add("active");
-  } else if (namaTab === 'spp') {
-    tabSpp.classList.remove("hidden");
-    btnSpp.classList.add("active");
-  } else if (namaTab === 'upload') {
-    tabUpload.classList.remove("hidden");
-    btnUpload.classList.add("active");
-  }
+  tampilkanError(null);
+  tampilkanSukses(null);
 }
 
 // ==========================================
@@ -319,8 +742,7 @@ function gantiTab(namaTab) {
 function tampilkanError(pesan) {
   const el = document.getElementById("pesanError");
   if (!el) return;
-  if (!pesan) { el.style.display = "none"; return; }
-  el.style.display = "block";
+  if (!pesan) { el.classList.add("hidden"); return; }
   el.classList.remove("hidden");
   el.textContent = pesan;
 }
@@ -328,8 +750,7 @@ function tampilkanError(pesan) {
 function tampilkanSukses(pesan) {
   const el = document.getElementById("pesanSukses");
   if (!el) return;
-  if (!pesan) { el.style.display = "none"; return; }
-  el.style.display = "block";
+  if (!pesan) { el.classList.add("hidden"); return; }
   el.classList.remove("hidden");
   el.textContent = pesan;
 }
@@ -358,13 +779,13 @@ function ambilTanggalLokal(iso) {
 
 function formatWaktuTampil(iso) {
   return new Intl.DateTimeFormat("id-ID", {
-    timeZone: "Asia/Jakarta", day: "2-digit", month: "2-digit", year: "numeric",
-    hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
-  }).format(new Date(iso)).replace(",", "");
+    timeZone: "Asia/Jakarta", day: "2-digit", month: "short", year: "numeric",
+    hour: "2-digit", minute: "2-digit", hour12: false,
+  }).format(new Date(iso)).replace(/\./g, ":");
 }
 
 // ==========================================
-// 4. CARI DATA SANTRI
+// 4. CARI DATA SANTRI (MEMBUKA 5 DASHBOARD)
 // ==========================================
 async function cariSantri(uid) {
   if (sedangMencari) return;
@@ -382,18 +803,25 @@ async function cariSantri(uid) {
     if (error) throw error;
 
     if (!santri || santri.length === 0) {
-      document.getElementById("hasilWrapper").classList.add("hidden");
-      document.getElementById("bannerHijau").classList.remove("hidden");
-      tampilkanError("❌ Data santri tidak ditemukan!");
+      // Tetap sembunyikan 5 dashboard jika UID tidak ditemukan
+      document.getElementById("portalDashboardContainer").classList.add("hidden");
+      document.getElementById("bannerUtama").classList.remove("hidden");
+      tampilkanError(`❌ Data santri dengan ID '${uid}' tidak ditemukan!`);
       return;
     }
 
     const s = santri[0];
 
-    const { data: riwayat, error: errR } = await supabaseClient
+    let { data: riwayat, error: errR } = await supabaseClient
       .from(NAMA_TABEL_RIWAYAT).select("*").eq("ID", s.ID)
       .order("Waktu", { ascending: false });
-    if (errR) throw errR;
+
+    if (errR) {
+      const resAlt = await supabaseClient
+        .from(NAMA_TABEL_RIWAYAT).select("*").eq("ID", s.ID)
+        .order("Waktu_WIB", { ascending: false });
+      riwayat = resAlt.data || [];
+    }
 
     sppDataSaatIni = await ambilSpp(s);
 
@@ -401,14 +829,17 @@ async function cariSantri(uid) {
     dataSantriSaatIni = s;
     logDataSaatIni = riwayat || [];
 
-    // BANNER HIJAU DIHILANGKAN SETELAH SUKSES MASUK ID
-    document.getElementById("bannerHijau").classList.add("hidden");
-    gantiTab('mutasi');
+    // Sembunyikan banner awal & tampilkan kontainer 5 dashboard
+    document.getElementById("bannerUtama").classList.add("hidden");
+    document.getElementById("pesanAwal").classList.add("hidden");
+    document.getElementById("portalDashboardContainer").classList.remove("hidden");
 
+    // Default buka dashboard pertama (Mutasi Jajan)
+    bukaDashboard("mutasi");
     renderData();
   } catch (err) {
     console.error("Error Koneksi:", err);
-    tampilkanError("Kendala koneksi ke server Supabase: " + (err.message || err));
+    tampilkanError("Kendala koneksi ke server: " + (err.message || err));
   } finally {
     document.getElementById("spinner").classList.add("hidden");
     sedangMencari = false;
@@ -422,40 +853,39 @@ async function ambilSpp(santri) {
     if ((!res.data || res.data.length === 0) && !res.error) {
       res = await supabaseClient.from(NAMA_TABEL_SPP).select("*").eq("UID", santri.UID);
     }
-    if (res.error) {
-      console.warn("Tabel SPP tidak dapat dibaca:", res.error.message);
-      return [];
-    }
+    if (res.error) return [];
     return res.data || [];
   } catch (e) {
-    console.warn("Gagal memuat SPP:", e);
     return [];
   }
 }
 
 // ==========================================
-// 5. RENDER
+// 5. RENDER DATA SANTRI, MUTASI & SPP
 // ==========================================
 function renderData() {
-  document.getElementById("pesanAwal").classList.add("hidden");
-  document.getElementById("hasilWrapper").classList.remove("hidden");
   document.getElementById("namaSantri").textContent = dataSantriSaatIni.Nama || "-";
-  document.getElementById("saldoSantri").textContent = formatRp(pick(dataSantriSaatIni, ["Saldo", "saldo"]));
+  document.getElementById("kelasSantri").textContent = "Kelas: " + (dataSantriSaatIni.Kelas || "-");
+  document.getElementById("saldoJajan").textContent = formatRp(pick(dataSantriSaatIni, ["Saldo", "saldo"]));
+  document.getElementById("saldoTabungan").textContent = formatRp(pick(dataSantriSaatIni, ["saldo_tabungan", "Saldo_Tabungan"]));
 
   const pesanWA =
     "_Assalamu'alaikum_ Ustadz.\n\n" +
-    "Izin konfirmasi transfer atas nama santri *" + dataSantriSaatIni.Nama + "* (ID: *" + uidTerakhir + "*).\n" +
-    "Mohon bantuannya untuk verifikasi bukti transfer di sistem. _Jazakumullahu khairan._";
+    "Izin konfirmasi transaksi atas nama santri *" + dataSantriSaatIni.Nama + "* (ID: *" + uidTerakhir + "*).\n" +
+    "Mohon bantuannya untuk pengecekan di sistem. _Jazakumullahu khairan._";
   document.getElementById("tombolWA").href = "https://wa.me/" + NOMOR_WA + "?text=" + encodeURIComponent(pesanWA);
 
   renderMutasiSection();
   renderSpp();
 }
 
+function getWaktuRecord(r) {
+  return r.Waktu || r.Waktu_WIB || r.created_at || new Date().toISOString();
+}
+
 function renderMutasiSection() {
-  // Hanya ambil transaksi jajan & top up saja (mengabaikan log SPP/pending SPP)
   const mutasiJajan = logDataSaatIni.filter((r) => {
-    const st = String(r.Status || "").toLowerCase();
+    const st = String(r.Status || r.Keterangan || "").toLowerCase();
     return !st.includes("spp");
   });
 
@@ -467,7 +897,7 @@ function renderMutasiSection() {
   document.getElementById("riwayatWrapper").classList.remove("hidden");
   document.getElementById("tidakAdaRiwayat").classList.add("hidden");
 
-  const tgl = mutasiJajan.map((r) => ambilTanggalLokal(r.Waktu)).sort();
+  const tgl = mutasiJajan.map((r) => ambilTanggalLokal(getWaktuRecord(r))).sort();
   const min = tgl[0], max = tgl[tgl.length - 1];
 
   const satu = document.getElementById("tanggalSatu");
@@ -490,10 +920,9 @@ function terapkanFilterTanggal() {
     b = document.getElementById("tanggalAkhir").value;
   }
 
-  // Hanya memuat riwayat khusus Jajan & Top Up
   const hasil = logDataSaatIni.filter((r) => {
-    const st = String(r.Status || "").toLowerCase();
-    const t = ambilTanggalLokal(r.Waktu);
+    const st = String(r.Status || r.Keterangan || "").toLowerCase();
+    const t = ambilTanggalLokal(getWaktuRecord(r));
     const bukanSpp = !st.includes("spp");
     return bukanSpp && (!a || t >= a) && (!b || t <= b);
   });
@@ -505,12 +934,19 @@ function terapkanFilterTanggal() {
 function renderTabelRiwayat(data) {
   const w = document.getElementById("tabelRiwayat");
   if (data.length === 0) {
-    w.innerHTML = '<p style="color:#6b7280;">Tidak ada transaksi jajan pada tanggal yang dipilih.</p>';
+    w.innerHTML = '<p style="color:#6b7280; padding:12px; font-size:0.8rem;">Tidak ada transaksi pada tanggal yang dipilih.</p>';
     return;
   }
-  let html = "<table><thead><tr><th>Waktu Transaksi 📅</th><th>Nominal (Rp) 💵</th><th>Keterangan Status 📝</th></tr></thead><tbody>";
-  data.forEach((r) => {
-    html += "<tr><td>" + formatWaktuTampil(r.Waktu) + "</td><td>" + formatRp(r.Nominal) + "</td><td>" + esc(r.Status) + "</td></tr>";
+  let html = "<table><thead><tr><th>No</th><th>Waktu</th><th>Nominal</th><th>Keterangan</th></tr></thead><tbody>";
+  data.forEach((r, idx) => {
+    const nom = Number(r.Nominal || r.Jumlah || 0);
+    const ket = r.Status || r.Keterangan || "-";
+    html += `<tr>
+      <td><b>${idx + 1}</b></td>
+      <td>${formatWaktuTampil(getWaktuRecord(r))}</td>
+      <td style="font-weight:700; color:#047857; white-space:nowrap;">${formatRp(nom)}</td>
+      <td>${esc(ket)}</td>
+    </tr>`;
   });
   w.innerHTML = html + "</tbody></table>";
 }
@@ -521,17 +957,22 @@ function renderTabelHarian(data) {
 
   const grup = {};
   data.forEach((r) => {
-    const t = ambilTanggalLokal(r.Waktu);
-    const key = t + "||" + r.Status;
-    if (!grup[key]) grup[key] = { tanggal: t, status: r.Status, total: 0 };
-    grup[key].total += Number(r.Nominal) || 0;
+    const t = ambilTanggalLokal(getWaktuRecord(r));
+    const ket = r.Status || r.Keterangan || "-";
+    const key = t + "||" + ket;
+    if (!grup[key]) grup[key] = { tanggal: t, status: ket, total: 0 };
+    grup[key].total += Number(r.Nominal || r.Jumlah || 0);
   });
-  const daftar = Object.values(grup).sort((x, y) => x.tanggal.localeCompare(y.tanggal));
+  const daftar = Object.values(grup).sort((x, y) => y.tanggal.localeCompare(x.tanggal));
 
-  let html = "<table><thead><tr><th>Tanggal 📅</th><th>Keterangan Status 📝</th><th>Total Nominal (Rp) 💵</th></tr></thead><tbody>";
+  let html = "<table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Total Nominal</th></tr></thead><tbody>";
   daftar.forEach((i) => {
-    const tt = new Date(i.tanggal + "T00:00:00").toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit", year: "numeric" });
-    html += "<tr><td>" + tt + "</td><td>" + esc(i.status) + "</td><td>" + formatRp(i.total) + "</td></tr>";
+    const tt = new Date(i.tanggal + "T00:00:00").toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+    html += `<tr>
+      <td>${tt}</td>
+      <td>${esc(i.status)}</td>
+      <td style="font-weight:700; color:#047857; white-space:nowrap;">${formatRp(i.total)}</td>
+    </tr>`;
   });
   w.innerHTML = html + "</tbody></table>";
 }
@@ -579,34 +1020,122 @@ function renderSpp() {
   const totalBelum = belum.reduce((s, r) => s + r.nominal, 0);
 
   ringkas.innerHTML =
-    '<div><div class="l">Bulan Belum Lunas</div><div class="v ' + (belum.length ? "merah" : "") + '">' + belum.length + " bulan</div></div>" +
+    '<div><div class="l">Belum Lunas</div><div class="v ' + (belum.length ? "merah" : "") + '">' + belum.length + " bulan</div></div>" +
     '<div><div class="l">Total Tunggakan</div><div class="v ' + (totalBelum ? "merah" : "") + '">' + formatRp(totalBelum) + "</div></div>";
 
-  let html = "<table><thead><tr><th>Bulan 📅</th><th>Nominal (Rp) 💵</th><th>Status 📝</th><th>Tgl Bayar</th></tr></thead><tbody>";
+  let html = "<table><thead><tr><th>Bulan</th><th>Nominal</th><th>Status</th><th>Tgl Bayar</th></tr></thead><tbody>";
   baris.forEach((r) => {
     const lunas = sudahLunas(r.status);
     const pending = String(r.status).toLowerCase().includes("pending") || String(r.status).toLowerCase().includes("menunggu");
     const tgl = r.tglBayar ? ambilTanggalLokal(r.tglBayar).split("-").reverse().join("/") : "-";
-    
+
     let badgeClass = "badge-belum";
     let badgeText = "Belum Lunas";
-    if (lunas) {
-      badgeClass = "badge-lunas";
-      badgeText = "Lunas";
-    } else if (pending) {
-      badgeClass = "badge-pending";
-      badgeText = "Menunggu Verifikasi";
-    }
+    if (lunas) { badgeClass = "badge-lunas"; badgeText = "Lunas"; }
+    else if (pending) { badgeClass = "badge-pending"; badgeText = "Menunggu Verifikasi"; }
 
-    html += "<tr><td>" + esc(namaBulan(r.bulan)) + " " + esc(r.tahun || "") + "</td><td>" + formatRp(r.nominal) +
-      '</td><td><span class="badge ' + badgeClass + '">' + badgeText +
-      "</span></td><td>" + tgl + "</td></tr>";
+    html += `<tr>
+      <td>${esc(namaBulan(r.bulan))} ${esc(r.tahun || "")}</td>
+      <td style="white-space:nowrap;">${formatRp(r.nominal)}</td>
+      <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+      <td>${tgl}</td>
+    </tr>`;
   });
   tabel.innerHTML = html + "</tbody></table>";
 }
 
 // ==========================================
-// 6. UPLOAD BUKTI TRANSFER KE SUPABASE STORAGE
+// 6. TOP-UP PAYMENT GATEWAY DUITKU
+// ==========================================
+function pilihNominalTopup(nominal, btnEl) {
+  document.getElementById("inputNominalTopup").value = nominal;
+  document.querySelectorAll(".btn-preset").forEach((b) => b.classList.remove("selected"));
+  if (btnEl) btnEl.classList.add("selected");
+}
+
+async function prosesTopupDuitku() {
+  if (!dataSantriSaatIni) {
+    tampilkanError("❌ Data santri belum dimuat.");
+    return;
+  }
+
+  const nominal = Number(document.getElementById("inputNominalTopup").value);
+  const paymentMethod = document.getElementById("metodeDuitku").value;
+  const kontakWali = document.getElementById("emailWaliTopup").value.trim() || "wali@albashiroh.my.id";
+
+  if (!nominal || nominal < 10000) {
+    tampilkanError("❌ Nominal top-up minimal Rp 10.000.");
+    return;
+  }
+
+  const btn = document.getElementById("btnProsesDuitku");
+  const boxInvoice = document.getElementById("hasilInvoiceDuitku");
+  btn.disabled = true;
+  btn.textContent = "⏳ Membuat Tagihan Duitku...";
+  tampilkanError(null);
+  tampilkanSukses(null);
+  boxInvoice.classList.add("hidden");
+
+  try {
+    const merchantOrderId = `TOPUP-${dataSantriSaatIni.ID}-${Date.now()}`;
+
+    // 1. Catat transaksi pending di Supabase agar mudah dilacak
+    await supabaseClient.from(NAMA_TABEL_RIWAYAT).insert([{
+      ID: dataSantriSaatIni.ID,
+      Nominal: nominal,
+      Status: `Pending Top-Up Duitku (${paymentMethod}) - Ref: ${merchantOrderId}`
+    }]);
+
+    // 2. Panggil Edge Function / Backend Duitku Create Invoice
+    const response = await fetch(DUITKU_CREATE_INVOICE_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${SUPABASE_KEY}`
+      },
+      body: JSON.stringify({
+        merchantOrderId: merchantOrderId,
+        paymentAmount: nominal,
+        paymentMethod: paymentMethod,
+        productDetails: `Top-Up Uang Saku ${dataSantriSaatIni.Nama} (${uidTerakhir})`,
+        customerVaName: dataSantriSaatIni.Nama,
+        email: kontakWali.includes("@") ? kontakWali : "wali@albashiroh.my.id",
+        phoneNumber: !kontakWali.includes("@") ? kontakWali : "081234567890",
+        santriId: dataSantriSaatIni.ID,
+        uid: uidTerakhir
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.paymentUrl) {
+      throw new Error(result.message || "Gagal mendapatkan URL pembayaran dari Duitku.");
+    }
+
+    // Tampilkan tombol menuju halaman pembayaran Duitku / nomor VA
+    boxInvoice.classList.remove("hidden");
+    boxInvoice.innerHTML = `
+      <b>✅ Tagihan Top-Up Berhasil Dibuat!</b><br>
+      Nominal: <b>${formatRp(nominal)}</b><br>
+      ${result.vaNumber ? `Nomor VA: <b style="font-size:1.1rem;">${esc(result.vaNumber)}</b><br>` : ""}
+      <br>
+      <a href="${esc(result.paymentUrl)}" target="_blank" class="btn-primary" style="margin-top:6px;">
+        🔗 Buka Halaman Pembayaran Duitku
+      </a>
+    `;
+
+    tampilkanSukses("✅ Silakan selesaikan pembayaran melalui tombol Duitku di bawah.");
+  } catch (err) {
+    console.error("Error Duitku:", err);
+    tampilkanError("⚠️ Kendala Duitku: " + (err.message || "Pastikan Edge Function Duitku sudah aktif."));
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "⚡ Lanjut Bayar via Duitku";
+  }
+}
+
+// ==========================================
+// 7. UPLOAD BUKTI TRANSFER MANUAL
 // ==========================================
 async function uploadBuktiTransfer() {
   const fileInput = document.getElementById("fileBukti");
@@ -626,7 +1155,7 @@ async function uploadBuktiTransfer() {
 
   const btn = document.getElementById("btnSubmitUpload");
   btn.disabled = true;
-  btn.textContent = "Sedang Mengunggah...";
+  btn.textContent = "⏳ Sedang Mengunggah...";
   tampilkanError(null);
   tampilkanSukses(null);
 
@@ -637,36 +1166,29 @@ async function uploadBuktiTransfer() {
     const filePath = `bukti/${fileName}`;
 
     const { error: uploadError } = await supabaseClient.storage
-      .from(BUCKET_STORAGE)
-      .upload(filePath, file);
-
+      .from(BUCKET_STORAGE).upload(filePath, file);
     if (uploadError) throw uploadError;
 
     const { data: publicURLData } = supabaseClient.storage
-      .from(BUCKET_STORAGE)
-      .getPublicUrl(filePath);
-
-    const fileUrl = publicURLData.publicUrl;
+      .from(BUCKET_STORAGE).getPublicUrl(filePath);
 
     const { error: insertError } = await supabaseClient
       .from(NAMA_TABEL_RIWAYAT)
       .insert([{
         ID: dataSantriSaatIni.ID,
         Nominal: 0,
-        Status: `Pending - ${jenis}: ${ket} (Bukti: ${fileUrl})`
+        Status: `Pending - ${jenis}: ${ket} (Bukti: ${publicURLData.publicUrl})`
       }]);
-
     if (insertError) throw insertError;
 
-    tampilkanSukses("✅ Bukti transfer berhasil diunggah! Menunggu admin keuangan memverifikasi untuk mengubah status menjadi Lunas.");
+    tampilkanSukses("✅ Bukti transfer berhasil diunggah! Menunggu verifikasi admin keuangan.");
     fileInput.value = "";
     document.getElementById("keteranganBayar").value = "";
 
     setTimeout(() => cariSantri(uidTerakhir), 2000);
-
   } catch (err) {
     console.error("Gagal upload:", err);
-    tampilkanError("Gagal mengunggah: " + (err.message || "Pastikan RLS / Policy di Supabase sudah diatur ke 'Allow Insert'."));
+    tampilkanError("Gagal mengunggah: " + (err.message || err));
   } finally {
     btn.disabled = false;
     btn.textContent = "📤 Kirim Bukti Transfer";
@@ -674,7 +1196,7 @@ async function uploadBuktiTransfer() {
 }
 
 // ==========================================
-// 7. EVENT LISTENERS
+// 8. EVENT LISTENERS
 // ==========================================
 document.getElementById("btnCari").addEventListener("click", () => {
   const uid = document.getElementById("uidInput").value.trim();
@@ -686,6 +1208,8 @@ document.getElementById("uidInput").addEventListener("keydown", (e) => {
   if (e.key === "Enter") { e.preventDefault(); if (!sedangMencari) document.getElementById("btnCari").click(); }
 });
 
+document.getElementById("btnProsesDuitku").addEventListener("click", prosesTopupDuitku);
+
 document.getElementById("btnSubmitUpload").addEventListener("click", () => {
   if (!dataSantriSaatIni) {
     tampilkanError("❌ Cari data santri terlebih dahulu sebelum mengunggah bukti transfer.");
@@ -696,8 +1220,8 @@ document.getElementById("btnSubmitUpload").addEventListener("click", () => {
 
 document.querySelectorAll('input[name="modeTanggal"]').forEach((radio) => {
   radio.addEventListener("change", () => {
-    document.getElementById("satuHariWrapper").style.display = radio.value === "satu_hari" ? "block" : "none";
-    document.getElementById("rentangWrapper").classList.toggle("aktif", radio.value === "rentang");
+    document.getElementById("wrapperSatuHari").classList.toggle("hidden", radio.value !== "satu_hari");
+    document.getElementById("wrapperRentang").classList.toggle("hidden", radio.value !== "rentang");
     terapkanFilterTanggal();
   });
 });
