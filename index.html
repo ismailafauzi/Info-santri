@@ -1,45 +1,820 @@
-<!-- FILTER BAR BERDASARKAN RENTANG TANGGAL / BULANAN -->
-<div class="bg-[#F7F5EE] p-4 rounded-2xl border border-[#E8E2CE] space-y-3">
-  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2.5">
-    <input type="text" id="searchKeyword" oninput="renderTable()" placeholder="Cari nama santri..." class="px-3 py-2 bg-white border border-[#E8E2CE] rounded-xl text-xs outline-none">
-    
-    <select id="filterKamar" onchange="renderTable()" class="px-3 py-2 bg-white border border-[#E8E2CE] rounded-xl text-xs font-semibold text-[#0B3C2D] outline-none">
-      <option value="">Semua Kamar</option>
-      <option value="Al-Madinah">Al-Madinah</option>
-      <option value="Makkah">Makkah</option>
-      <option value="Lainnya">Lainnya</option>
-    </select>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Portal Digital Laundry - Pesantren Al Bashiroh Purwakarta</title>
 
-    <!-- TAMBAHAN: FILTER PER BULAN -->
-    <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 border border-[#E8E2CE] rounded-xl text-xs">
-      <span class="text-slate-400 font-medium">Bulan:</span>
-      <input type="month" id="filterMonth" onchange="applyMonthFilter()" class="bg-transparent outline-none w-full text-xs">
+  <!-- Favicon Logo Laundry Emas -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%230B3C2D' stroke='%23D4AF37' stroke-width='4'/><path d='M30 28 h40 v48 a6 6 0 0 1 -6 6 h-28 a6 6 0 0 1 -6 -6 z' fill='none' stroke='%23D4AF37' stroke-width='4'/><circle cx='50' cy='56' r='14' fill='none' stroke='%23D4AF37' stroke-width='4'/><circle cx='50' cy='56' r='6' fill='%23D4AF37'/><circle cx='38' cy='36' r='3' fill='%23D4AF37'/><circle cx='46' cy='36' r='3' fill='%23D4AF37'/></svg>">
+
+  <!-- Fonts & Tailwind CSS CDN -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons & Supabase Client -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- STYLE CSS TERGABUNG -->
+  <style>
+    /* PALET WARNA UTAMA MA'HAD AL-BASHIROH */
+    :root {
+      --color-primary: #0B3C2D;
+      --color-primary-light: #134E3A;
+      --color-gold: #D4AF37;
+      --color-gold-soft: #C5A059;
+      --color-bg-cream: #FBF9F4;
+      --color-border-cream: #E8E2CE;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--color-bg-cream);
+      color: #2D3748;
+    }
+
+    .font-serif {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Custom Stepper Button */
+    button:active {
+      transform: scale(0.96);
+    }
+
+    /* Chrome, Safari, Edge, Opera: Hilangkan Spinner Number Input */
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    /* Firefox */
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    /* Smooth Horizontal Scrollbar */
+    .overflow-x-auto::-webkit-scrollbar {
+      height: 6px;
+    }
+    .overflow-x-auto::-webkit-scrollbar-track {
+      background: #F7F5EE;
+    }
+    .overflow-x-auto::-webkit-scrollbar-thumb {
+      background: #D4AF37;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="bg-[#FBF9F4] text-slate-800 font-sans min-h-screen pb-16">
+
+  <!-- TOP DECORATIVE STRIP -->
+  <div class="h-2 bg-gradient-to-r from-[#0B3C2D] via-[#D4AF37] to-[#0B3C2D]"></div>
+
+  <!-- MAIN WRAPPER CARD -->
+  <div class="max-w-4xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6 space-y-5">
+
+    <!-- HERO HEADER (DESAIN PORTAL KANTIN DIGITAL) -->
+    <header class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-[#E8E2CE] relative overflow-hidden">
+      <div class="flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-4 sm:gap-6">
+
+        <!-- LOGO MELINGKAR PRESISI KETENGAH -->
+        <div class="relative shrink-0 flex justify-center">
+          <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-[#D4AF37] p-1 bg-white shadow-md flex items-center justify-center">
+            <img id="headerLogoImg"
+                 src="logo-albashiroh.png"
+                 onerror="this.onerror=null; this.src='https://ijipnnhgbzwatdzbdlek.supabase.co/storage/v1/object/public/assets/logo-albashiroh.png';"
+                 alt="Logo Al-Bashiroh"
+                 class="w-full h-full object-contain rounded-full">
+          </div>
+        </div>
+
+        <!-- TEKS HEADING & BACKGROUND HIJAU MEWAH -->
+        <div class="text-center sm:text-left space-y-2 w-full">
+          <span class="inline-block px-3.5 py-1 bg-[#F4EFE0] text-[#0B3C2D] text-[11px] sm:text-xs font-bold tracking-wider uppercase rounded-full border border-[#D4AF37]/40 shadow-sm">
+            Sistem Terpadu Santri
+          </span>
+
+          <div class="bg-gradient-to-r from-[#0B3C2D] to-[#134E3A] p-4 rounded-2xl border border-[#D4AF37]/50 shadow-md">
+            <h1 class="text-xl sm:text-2xl font-extrabold text-[#FBF9F4] font-serif leading-tight">
+              Portal Digital<br/>
+              <span class="text-[#D4AF37]">Pesantren Al Bashiroh Purwakarta</span>
+            </h1>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-500 max-w-lg pt-0.5">
+            Layanan pencatatan data cucian laundry santri, rincian item pakaian, dan penimbangan berat secara real-time.
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <!-- STATISTIK QUICK CARDS -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-[#E8E2CE]">
+        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Transaksi</p>
+        <h3 id="statTotalRows" class="text-xl sm:text-2xl font-extrabold text-[#0B3C2D] mt-1">0</h3>
+      </div>
+      <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-[#E8E2CE]">
+        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Berat (Kg)</p>
+        <h3 id="statTotalBerat" class="text-xl sm:text-2xl font-extrabold text-[#D4AF37] mt-1">0.0 <span class="text-xs font-normal text-slate-500">kg</span></h3>
+      </div>
+      <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-[#E8E2CE]">
+        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Pakaian</p>
+        <h3 id="statTotalPakaian" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">0 <span class="text-xs font-normal text-slate-500">pcs</span></h3>
+      </div>
+      <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-[#E8E2CE]">
+        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Santri Aktif (DB)</p>
+        <h3 id="statTotalSantri" class="text-xl sm:text-2xl font-extrabold text-[#0B3C2D] mt-1">0</h3>
+      </div>
     </div>
 
-    <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 border border-[#E8E2CE] rounded-xl text-xs">
-      <span class="text-slate-400 font-medium">Dari:</span>
-      <input type="date" id="filterStartDate" onchange="clearMonthFilter(); renderTable()" class="bg-transparent outline-none w-full text-xs">
-    </div>
+    <!-- MAIN FORM & TABEL CARD -->
+    <div class="bg-white rounded-3xl shadow-sm border border-[#E8E2CE] overflow-hidden">
+      <!-- Navigation Tabs -->
+      <div class="border-b border-[#E8E2CE] bg-[#F7F5EE] p-3 flex justify-center items-center gap-3">
+        <button id="tabFormBtn" onclick="switchTab('form')" class="py-3 px-6 rounded-2xl text-xs sm:text-sm font-bold transition bg-[#0B3C2D] text-white shadow-sm flex items-center justify-center gap-2">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i> Form Input Laundry
+        </button>
+        <button id="tabDataBtn" onclick="switchTab('data')" class="py-3 px-6 rounded-2xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-white flex items-center justify-center gap-2">
+          <i data-lucide="table" class="w-4 h-4"></i> Riwayat & Tabel Data
+        </button>
+      </div>
 
-    <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 border border-[#E8E2CE] rounded-xl text-xs">
-      <span class="text-slate-400 font-medium">S/d:</span>
-      <input type="date" id="filterEndDate" onchange="clearMonthFilter(); renderTable()" class="bg-transparent outline-none w-full text-xs">
+      <!-- TAB 1: FORM INPUT LAUNDRY -->
+      <div id="tabForm" class="p-4 sm:p-7 space-y-6">
+        <h2 class="text-xl sm:text-2xl font-bold text-[#0B3C2D] font-serif text-center pt-1">
+          Laundry Digital Santri
+        </h2>
+
+        <form id="laundryForm" onsubmit="handleFormSubmit(event)" class="space-y-6">
+
+          <!-- 1. TANGGAL CUCIAN -->
+          <div class="space-y-1.5">
+            <label class="block text-sm font-bold text-[#0B3C2D]">1. Tanggal Cucian</label>
+            <input type="date" id="inputTanggal" required class="w-full px-4 py-3 bg-[#FBF9F4] border border-[#E8E2CE] rounded-xl text-sm font-medium focus:ring-2 focus:ring-[#0B3C2D] outline-none">
+          </div>
+
+          <!-- 2. PILIH KAMAR -->
+          <div class="space-y-1.5">
+            <label class="block text-sm font-bold text-[#0B3C2D]">2. Pilih Kamar / Asrama</label>
+            <select id="inputKamar" onchange="loadSantriOptions()" class="w-full px-4 py-3 bg-[#FBF9F4] border border-[#E8E2CE] rounded-xl text-sm font-semibold text-[#0B3C2D] focus:ring-2 focus:ring-[#0B3C2D] outline-none">
+              <option value="Al-Madinah">Al-Madinah</option>
+              <option value="Makkah">Makkah</option>
+              <option value="Lainnya">Lainnya / Umum</option>
+            </select>
+          </div>
+
+          <!-- 3. PILIH NAMA SANTRI -->
+          <div class="space-y-1.5">
+            <label class="block text-sm font-bold text-[#0B3C2D]">3. Pilih Nama Santri (Supabase 'santri')</label>
+            <select id="inputNamaSelect" onchange="handleNamaSelectChange()" class="w-full px-4 py-3 bg-[#FBF9F4] border border-[#E8E2CE] rounded-xl text-sm font-medium focus:ring-2 focus:ring-[#0B3C2D] outline-none">
+              <option value="">-- Memuat Santri... --</option>
+            </select>
+            <input type="text" id="inputNamaCustom" placeholder="Ketik nama manual..." class="hidden mt-2 w-full px-4 py-3 bg-white border border-[#E8E2CE] rounded-xl text-sm focus:ring-2 focus:ring-[#0B3C2D] outline-none">
+          </div>
+
+          <!-- 4. KATEGORI -->
+          <div class="space-y-1.5">
+            <label class="block text-sm font-bold text-[#0B3C2D]">4. Kategori / Status</label>
+            <select id="inputKategori" class="w-full px-4 py-3 bg-[#FBF9F4] border border-[#E8E2CE] rounded-xl text-sm font-medium focus:ring-2 focus:ring-[#0B3C2D] outline-none">
+              <option value="Santri">Santri</option>
+              <option value="Pengurus">Pengurus / Ustadz</option>
+              <option value="Tamu">Tamu / Staf</option>
+            </select>
+          </div>
+
+          <!-- INFO BOX NOTIFIKASI -->
+          <div class="bg-[#F4EFE0] p-4 rounded-xl border border-[#D4AF37]/40 flex gap-3 items-start">
+            <i data-lucide="info" class="w-5 h-5 text-[#0B3C2D] shrink-0 mt-0.5"></i>
+            <p class="text-xs text-slate-700 leading-relaxed">
+              Catatan penimbangan berat laundry dan hitungan item pakaian akan langsung tersimpan secara terstruktur ke database Supabase.
+            </p>
+          </div>
+
+          <!-- 5. PENIMBANGAN BERAT (KG) -->
+          <div class="space-y-3 pt-2">
+            <label class="block text-sm font-bold text-[#0B3C2D]">5. Penimbangan Berat Cucian (Kg)</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="bg-[#FBF9F4] p-3 rounded-xl border border-[#E8E2CE]">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Berat Wajib (Kg)</label>
+                <div class="flex items-center space-x-1">
+                  <button type="button" onclick="adjustValue('inputBeratWajib', -0.5, true)" class="w-9 h-9 bg-white text-[#0B3C2D] rounded-lg font-bold flex items-center justify-center border border-[#E8E2CE] text-lg active:bg-slate-100">-</button>
+                  <input type="number" step="0.1" min="0" id="inputBeratWajib" value="0" oninput="calcTotalBerat()" class="w-full text-center py-1 font-bold text-[#0B3C2D] text-base outline-none bg-transparent">
+                  <button type="button" onclick="adjustValue('inputBeratWajib', 0.5, true)" class="w-9 h-9 bg-white text-[#0B3C2D] rounded-lg font-bold flex items-center justify-center border border-[#E8E2CE] text-lg active:bg-slate-100">+</button>
+                </div>
+              </div>
+
+              <div class="bg-[#FBF9F4] p-3 rounded-xl border border-[#E8E2CE]">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Berat Tambahan (Kg)</label>
+                <div class="flex items-center space-x-1">
+                  <button type="button" onclick="adjustValue('inputBeratTambahan', -0.5, true)" class="w-9 h-9 bg-white text-[#0B3C2D] rounded-lg font-bold flex items-center justify-center border border-[#E8E2CE] text-lg active:bg-slate-100">-</button>
+                  <input type="number" step="0.1" min="0" id="inputBeratTambahan" value="0" oninput="calcTotalBerat()" class="w-full text-center py-1 font-bold text-[#0B3C2D] text-base outline-none bg-transparent">
+                  <button type="button" onclick="adjustValue('inputBeratTambahan', 0.5, true)" class="w-9 h-9 bg-white text-[#0B3C2D] rounded-lg font-bold flex items-center justify-center border border-[#E8E2CE] text-lg active:bg-slate-100">+</button>
+                </div>
+              </div>
+
+              <div class="bg-[#F4EFE0] p-3 rounded-xl border border-[#D4AF37]/50 flex flex-col justify-center items-center">
+                <span class="text-[10px] font-bold text-[#0B3C2D] uppercase tracking-wider">Total Berat</span>
+                <div class="text-xl font-extrabold text-[#0B3C2D] mt-0.5"><span id="lblTotalBerat">0.0</span> <span class="text-xs font-semibold">Kg</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. RINCIAN ITEM PAKAIAN -->
+          <div class="space-y-3 pt-2">
+            <label class="block text-sm font-bold text-[#0B3C2D]">6. Rincian Item Pakaian (Gunakan Tombol +/-)</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5" id="itemsContainer"></div>
+          </div>
+
+          <!-- 7. KEUANGAN & CATATAN -->
+          <div class="space-y-3 pt-2">
+            <label class="block text-sm font-bold text-[#0B3C2D]">7. Biaya & Catatan Tambahan</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Rincian Layanan</label>
+                <input type="text" id="inputRincianCuci" placeholder="Cuci + Setrika" class="w-full px-3 py-2 bg-[#FBF9F4] border border-[#E8E2CE] rounded-xl text-xs outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Total Biaya (Rp)</label>
+                <input type="number" min="0" id="inputTotalBiaya" placeholder="0" class="w-full px-3 py-2 bg-[#FBF9F4] border border-[#E8E2CE] rounded-xl text-xs font-bold text-[#0B3C2D] outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan</label>
+                <input type="text" id="inputCatatan" placeholder="Luntur, baju putih, dsb." class="w-full px-3 py-2 bg-[#FBF9F4] border border-[#E8E2CE] rounded-xl text-xs outline-none">
+              </div>
+            </div>
+          </div>
+
+          <!-- BUTTON SUBMIT -->
+          <div class="flex justify-end gap-3 pt-4 border-t border-[#E8E2CE]">
+            <button type="button" onclick="resetForm()" class="px-5 py-3 rounded-xl border border-[#E8E2CE] text-slate-600 text-xs font-bold hover:bg-[#F7F5EE] transition">
+              Reset
+            </button>
+            <button type="submit" id="btnSubmit" class="px-7 py-3 rounded-xl bg-[#0B3C2D] hover:bg-[#134E3A] text-white text-xs font-bold shadow-md flex items-center gap-2 transition">
+              <i data-lucide="save" class="w-4 h-4 text-[#D4AF37]"></i> Simpan Data Laundry
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- TAB 2: RIWAYAT & TABEL DATA -->
+      <div id="tabData" class="hidden p-4 sm:p-7 space-y-4">
+        <h2 class="text-xl sm:text-2xl font-bold text-[#0B3C2D] font-serif text-center pt-1">
+          Riwayat Transactions Laundry
+        </h2>
+
+        <!-- FILTER BAR BERDASARKAN RENTANG TANGGAL / BULANAN -->
+        <div class="bg-[#F7F5EE] p-4 rounded-2xl border border-[#E8E2CE] space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2.5">
+            <input type="text" id="searchKeyword" oninput="renderTable()" placeholder="Cari nama santri..." class="px-3 py-2 bg-white border border-[#E8E2CE] rounded-xl text-xs outline-none">
+
+            <select id="filterKamar" onchange="renderTable()" class="px-3 py-2 bg-white border border-[#E8E2CE] rounded-xl text-xs font-semibold text-[#0B3C2D] outline-none">
+              <option value="">Semua Kamar</option>
+              <option value="Al-Madinah">Al-Madinah</option>
+              <option value="Makkah">Makkah</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+
+            <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 border border-[#E8E2CE] rounded-xl text-xs">
+              <span class="text-slate-400 font-medium">Bulan:</span>
+              <input type="month" id="filterMonth" onchange="applyMonthFilter()" class="bg-transparent outline-none w-full text-xs">
+            </div>
+
+            <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 border border-[#E8E2CE] rounded-xl text-xs">
+              <span class="text-slate-400 font-medium">Dari:</span>
+              <input type="date" id="filterStartDate" onchange="clearMonthFilter(); renderTable()" class="bg-transparent outline-none w-full text-xs">
+            </div>
+
+            <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 border border-[#E8E2CE] rounded-xl text-xs">
+              <span class="text-slate-400 font-medium">S/d:</span>
+              <input type="date" id="filterEndDate" onchange="clearMonthFilter(); renderTable()" class="bg-transparent outline-none w-full text-xs">
+            </div>
+          </div>
+
+          <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
+            <span class="text-[11px] text-slate-500 italic">* Pilih bulan atau rentang tanggal untuk total & ekspor laporan</span>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="fetchDataFromSupabase()" class="px-3 py-1.5 bg-white border border-[#E8E2CE] hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1 transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh
+              </button>
+              <button onclick="exportToCSV()" class="px-4 py-1.5 bg-[#0B3C2D] hover:bg-[#134E3A] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                <i data-lucide="download" class="w-3.5 h-3.5 text-[#D4AF37]"></i> Ekspor Detail CSV
+              </button>
+              <button onclick="exportRekapSantriCSV()" class="px-4 py-1.5 bg-[#D4AF37] hover:bg-[#c29d2b] text-[#0B3C2D] rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                <i data-lucide="users" class="w-3.5 h-3.5"></i> Rekap Per Santri (CSV)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABEL DATA -->
+        <div class="overflow-x-auto border border-[#E8E2CE] rounded-2xl">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="bg-[#0B3C2D] text-white uppercase text-[10px] tracking-wider whitespace-nowrap">
+              <tr>
+                <th class="p-3 text-center border-b border-[#134E3A]">No</th>
+                <th class="p-3 border-b border-[#134E3A]">Tanggal</th>
+                <th class="p-3 border-b border-[#134E3A]">Kamar</th>
+                <th class="p-3 border-b border-[#134E3A]">Nama Santri</th>
+                <th class="p-3 text-center border-b border-[#134E3A]">Total Berat</th>
+                <th class="p-3 text-center border-b border-[#134E3A]">Pakaian</th>
+                <th class="p-3 border-b border-[#134E3A]">Rincian Item Input</th>
+                <th class="p-3 border-b border-[#134E3A]">Biaya</th>
+                <th class="p-3 border-b border-[#134E3A]">Catatan</th>
+                <th class="p-3 text-center border-b border-[#134E3A]">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="laundryTableBody" class="divide-y divide-[#E8E2CE] bg-white"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
-    <span class="text-[11px] text-slate-500 italic">* Statistik di atas & ekspor CSV otomatis mengikuti filter tanggal/bulan</span>
-    <div class="flex flex-wrap gap-2">
-      <button onclick="fetchDataFromSupabase()" class="px-3 py-1.5 bg-white border border-[#E8E2CE] hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1 transition">
-        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh
-      </button>
-      <button onclick="exportToCSV()" class="px-4 py-1.5 bg-[#0B3C2D] hover:bg-[#134E3A] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-        <i data-lucide="download" class="w-3.5 h-3.5 text-[#D4AF37]"></i> Ekspor Detail CSV
-      </button>
-      <!-- TAMBAHAN: TOMBOL EKSPOR REKAP PER SANTRI -->
-      <button onclick="exportRekapSantriCSV()" class="px-4 py-1.5 bg-[#D4AF37] hover:bg-[#c29d2b] text-[#0B3C2D] rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-        <i data-lucide="users" class="w-3.5 h-3.5"></i> Rekap Per Santri (CSV)
-      </button>
-    </div>
-  </div>
-</div>
+  <!-- SCRIPT JAVASCRIPT TERGABUNG -->
+  <script>
+    // CONFIG ITEM PAKAIAN
+    const itemFields = [
+      { id: 'gamis_putih', label: 'Gamis Putih' },
+      { id: 'gamis_abu', label: 'Gamis Abu' },
+      { id: 'gamis_hitam', label: 'Gamis Hitam' },
+      { id: 'gamis_berwarna', label: 'Gamis Berwarna' },
+      { id: 'kemeja', label: 'Kemeja' },
+      { id: 'celana_panjang', label: 'Celana Panjang' },
+      { id: 'celana_training', label: 'Celana Training' },
+      { id: 'kaos_lengan_panjang', label: 'Kaos Lgn Panjang' },
+      { id: 'kaos_lengan_pendek', label: 'Kaos Lgn Pendek' },
+      { id: 'selimut', label: 'Selimut' },
+      { id: 'sprei_kasur', label: 'Sprei Kasur' },
+      { id: 'jaket', label: 'Jaket' },
+      { id: 'handuk', label: 'Handuk' },
+      { id: 'celana_dalam', label: 'Celana Dalam' },
+      { id: 'kaos_kaki', label: 'Kaos Kaki' },
+      { id: 'peci', label: 'Peci' },
+      { id: 'kaos_dalam', label: 'Kaos Dalam' },
+      { id: 'sarung_batik', label: 'Sarung / Batik' }
+    ];
+
+    let supabaseClient = null;
+    let localLogs = [];
+
+    // DOM READY
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('inputTanggal').valueAsDate = new Date();
+      renderItemInputs();
+      initSupabase();
+      loadSantriOptions();
+      fetchDataFromSupabase();
+      lucide.createIcons();
+    });
+
+    // GENERATE GRID ITEM UTAMA
+    function renderItemInputs() {
+      const container = document.getElementById('itemsContainer');
+      container.innerHTML = itemFields.map(item => `
+        <div class="bg-[#FBF9F4] p-2.5 rounded-xl border border-[#E8E2CE] flex items-center justify-between">
+          <label class="text-xs font-semibold text-[#0B3C2D] select-none pr-1">${item.label}</label>
+          <div class="flex items-center space-x-1 shrink-0">
+            <button type="button" onclick="adjustValue('item_${item.id}', -1)" class="w-7 h-7 bg-white active:bg-slate-200 text-[#0B3C2D] rounded-md font-bold flex items-center justify-center border border-[#E8E2CE] text-base shadow-sm">-</button>
+            <input type="number" min="0" id="item_${item.id}" value="0" class="w-9 text-center py-0.5 font-bold text-[#0B3C2D] text-xs bg-transparent outline-none">
+            <button type="button" onclick="adjustValue('item_${item.id}', 1)" class="w-7 h-7 bg-white active:bg-slate-200 text-[#0B3C2D] rounded-md font-bold flex items-center justify-center border border-[#E8E2CE] text-base shadow-sm">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // LOGIKA STEPPER (+/-)
+    function adjustValue(elementId, delta, isFloat = false) {
+      const el = document.getElementById(elementId);
+      let val = isFloat ? parseFloat(el.value || 0) : parseInt(el.value || 0);
+      val = isNaN(val) ? 0 : val + delta;
+      if (val < 0) val = 0;
+      el.value = isFloat ? val.toFixed(1) : val;
+      if (elementId === 'inputBeratWajib' || elementId === 'inputBeratTambahan') calcTotalBerat();
+    }
+
+    function calcTotalBerat() {
+      const bw = parseFloat(document.getElementById('inputBeratWajib').value) || 0;
+      const bt = parseFloat(document.getElementById('inputBeratTambahan').value) || 0;
+      document.getElementById('lblTotalBerat').innerText = (bw + bt).toFixed(1);
+    }
+
+    // SANITASI & INISIALISASI SUPABASE
+    function initSupabase() {
+      const defaultUrl = "https://ijipnnhgbzwatdzbdlek.supabase.co";
+      const defaultKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXBubmhnYnp3YXRkemJkbGVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgzMjc3NDIsImV4cCI6MjEwMzkwMzc0Mn0.TviHZ5O25ZSif9DawhcywKD9c3d4bv3yGnLPGk6iMAU";
+
+      let savedUrl = localStorage.getItem('laundry_supabase_url') || defaultUrl;
+      let savedKey = localStorage.getItem('laundry_supabase_key') || defaultKey;
+
+      if (savedUrl.includes('/rest/v1')) {
+        savedUrl = savedUrl.replace(/\/rest\/v1\/?$/, '').trim();
+        localStorage.setItem('laundry_supabase_url', savedUrl);
+      }
+
+      if (savedUrl && savedKey && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(savedUrl, savedKey);
+          const urlInput = document.getElementById('supabaseUrlInput');
+          const keyInput = document.getElementById('supabaseKeyInput');
+          const badge = document.getElementById('dbStatusBadge');
+          if (urlInput) urlInput.value = savedUrl;
+          if (keyInput) keyInput.value = savedKey;
+          if (badge) {
+            badge.className = "flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-[#0B3C2D] border border-emerald-300";
+            badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600 mr-2 animate-pulse"></span><span>Supabase Terhubung</span>`;
+          }
+        } catch (e) {
+          console.error("Inisialisasi Supabase Gagal", e);
+        }
+      }
+    }
+
+    // LOAD SANTRI DARI TABEL 'santri' SUPABASE
+    async function loadSantriOptions() {
+      const kamar = document.getElementById('inputKamar').value;
+      const select = document.getElementById('inputNamaSelect');
+      const customInput = document.getElementById('inputNamaCustom');
+
+      select.innerHTML = '<option value="">-- Memuat Santri... --</option>';
+
+      if (kamar === 'Lainnya') {
+        select.classList.add('hidden');
+        customInput.classList.remove('hidden');
+        return;
+      } else {
+        select.classList.remove('hidden');
+        customInput.classList.add('hidden');
+      }
+
+      let namesList = [];
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('santri')
+            .select('nama')
+            .eq('kamar', kamar)
+            .order('nama', { ascending: true });
+
+          if (!error && data) {
+            namesList = data.map(item => item.nama);
+          }
+        } catch (err) {
+          console.error("Fetch santri gagal", err);
+        }
+      }
+
+      select.innerHTML = '<option value="">-- Pilih Nama Santri --</option>';
+      if (namesList.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = "";
+        opt.textContent = "(Tabel 'santri' kosong / Belum dibuat di Supabase)";
+        select.appendChild(opt);
+      } else {
+        namesList.forEach(nama => {
+          const opt = document.createElement('option');
+          opt.value = nama;
+          opt.textContent = nama;
+          select.appendChild(opt);
+        });
+      }
+
+      const optCustom = document.createElement('option');
+      optCustom.value = "__CUSTOM__";
+      optCustom.textContent = "+ Input Nama Lain...";
+      select.appendChild(optCustom);
+
+      document.getElementById('statTotalSantri').innerText = namesList.length;
+    }
+
+    function handleNamaSelectChange() {
+      const select = document.getElementById('inputNamaSelect');
+      const customInput = document.getElementById('inputNamaCustom');
+      if (select.value === '__CUSTOM__') {
+        customInput.classList.remove('hidden');
+        customInput.focus();
+      } else {
+        customInput.classList.add('hidden');
+      }
+    }
+
+    // SIMPAN FORM KE TABEL 'laundry_logs'
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmit');
+      btn.disabled = true;
+      btn.innerText = "Menyimpan...";
+
+      const kamar = document.getElementById('inputKamar').value;
+      const selectNama = document.getElementById('inputNamaSelect').value;
+      const customNama = document.getElementById('inputNamaCustom').value.trim();
+      const namaFinal = selectNama === '__CUSTOM__' || kamar === 'Lainnya' ? customNama : selectNama;
+
+      if (!namaFinal) {
+        alert("Pilih atau ketik nama santri terlebih dahulu!");
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="save" class="w-4 h-4 text-[#D4AF37]"></i> Simpan Data Laundry`;
+        lucide.createIcons();
+        return;
+      }
+
+      const bw = parseFloat(document.getElementById('inputBeratWajib').value) || 0;
+      const bt = parseFloat(document.getElementById('inputBeratTambahan').value) || 0;
+
+      const record = {
+        tanggal: document.getElementById('inputTanggal').value,
+        kamar: kamar,
+        kategori: document.getElementById('inputKategori').value,
+        nama: namaFinal,
+        berat_wajib: bw,
+        berat_tambahan: bt,
+        total_berat: bw + bt,
+        rincian_cuci: document.getElementById('inputRincianCuci').value,
+        total_biaya: parseFloat(document.getElementById('inputTotalBiaya').value) || 0,
+        catatan: document.getElementById('inputCatatan').value
+      };
+
+      itemFields.forEach(item => {
+        record[item.id] = parseInt(document.getElementById(`item_${item.id}`).value) || 0;
+      });
+
+      if (supabaseClient) {
+        try {
+          const { error } = await supabaseClient.from('laundry_logs').insert([record]);
+          if (error) throw error;
+          alert("Alhamdulillah! Data laundry berhasil disimpan ke Supabase.");
+        } catch (err) {
+          alert("Gagal konek Supabase. Data disimpan ke Lokal browser: " + err.message);
+          saveToLocalStorage(record);
+        }
+      } else {
+        saveToLocalStorage(record);
+        alert("Data berhasil disimpan di penyimpanan lokal browser!");
+      }
+
+      resetForm();
+      fetchDataFromSupabase();
+      btn.disabled = false;
+      btn.innerHTML = `<i data-lucide="save" class="w-4 h-4 text-[#D4AF37]"></i> Simpan Data Laundry`;
+      lucide.createIcons();
+    }
+
+    function saveToLocalStorage(record) {
+      record.id = "local_" + Date.now();
+      const logs = JSON.parse(localStorage.getItem('local_laundry_logs') || '[]');
+      logs.unshift(record);
+      localStorage.setItem('local_laundry_logs', JSON.stringify(logs));
+    }
+
+    // FETCH TRANSAKSI LAUNDRY
+    async function fetchDataFromSupabase() {
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient.from('laundry_logs').select('*').order('tanggal', { ascending: false });
+          if (!error && data) localLogs = data;
+        } catch (e) {
+          localLogs = JSON.parse(localStorage.getItem('local_laundry_logs') || '[]');
+        }
+      } else {
+        localLogs = JSON.parse(localStorage.getItem('local_laundry_logs') || '[]');
+      }
+      renderTable();
+    }
+
+    // FILTER PER BULAN (OTOMATIS ISI RENTANG TANGGAL AWAL-AKHIR BULAN)
+    function applyMonthFilter() {
+      const monthVal = document.getElementById('filterMonth').value;
+      if (!monthVal) {
+        renderTable();
+        return;
+      }
+      const [year, month] = monthVal.split('-').map(Number);
+      const startDate = `${year}-${String(month).padStart(2, '0')}-01`;
+      const lastDay = new Date(year, month, 0).getDate();
+      const endDate = `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+
+      document.getElementById('filterStartDate').value = startDate;
+      document.getElementById('filterEndDate').value = endDate;
+      renderTable();
+    }
+
+    function clearMonthFilter() {
+      document.getElementById('filterMonth').value = '';
+    }
+
+    // FILTER RENTANG TANGGAL
+    function getFilteredData() {
+      const keyword = document.getElementById('searchKeyword').value.toLowerCase();
+      const filterKamar = document.getElementById('filterKamar').value;
+      const startDate = document.getElementById('filterStartDate').value;
+      const endDate = document.getElementById('filterEndDate').value;
+
+      return localLogs.filter(row => {
+        const matchName = row.nama ? row.nama.toLowerCase().includes(keyword) : false;
+        const matchKamar = filterKamar ? row.kamar === filterKamar : true;
+
+        let matchDate = true;
+        const rowDate = row.tanggal ? String(row.tanggal).slice(0, 10) : '';
+        if (startDate && (!rowDate || rowDate < startDate)) matchDate = false;
+        if (endDate && (!rowDate || rowDate > endDate)) matchDate = false;
+
+        return matchName && matchKamar && matchDate;
+      });
+    }
+
+    // RENDER TABEL RIWAYAT & UPDATE TOTAL STATISTIK
+    function renderTable() {
+      const tbody = document.getElementById('laundryTableBody');
+      const filtered = getFilteredData();
+
+      let grandTotalBerat = 0;
+      let grandTotalPakaian = 0;
+
+      tbody.innerHTML = filtered.map((row, idx) => {
+        grandTotalBerat += parseFloat(row.total_berat || 0);
+
+        const itemsSummary = [];
+        let rowPakaianCount = 0;
+        itemFields.forEach(item => {
+          const qty = row[item.id] || 0;
+          if (qty > 0) {
+            itemsSummary.push(`${item.label}: <b>${qty}</b>`);
+            rowPakaianCount += qty;
+          }
+        });
+
+        grandTotalPakaian += rowPakaianCount;
+
+        return `
+          <tr class="hover:bg-[#FBF9F4] border-b border-[#E8E2CE]">
+            <td class="p-3 text-center font-bold text-slate-400">${idx + 1}</td>
+            <td class="p-3 whitespace-nowrap font-medium text-slate-700">${row.tanggal || '-'}</td>
+            <td class="p-3 whitespace-nowrap font-bold text-[#0B3C2D]">${row.kamar || '-'}</td>
+            <td class="p-3 font-bold text-slate-800">${row.nama || '-'}</td>
+            <td class="p-3 text-center font-extrabold text-[#D4AF37] bg-[#F7F5EE]">${row.total_berat || 0} Kg</td>
+            <td class="p-3 text-center font-bold text-emerald-700">${rowPakaianCount} pcs</td>
+            <td class="p-3 text-xs leading-relaxed text-slate-600 min-w-[200px]">
+              ${itemsSummary.length > 0 ? itemsSummary.join(', ') : '<span class="text-slate-300 italic">Tanpa item</span>'}
+            </td>
+            <td class="p-3 whitespace-nowrap font-semibold text-slate-700">Rp ${Number(row.total_biaya || 0).toLocaleString('id-ID')}</td>
+            <td class="p-3 text-slate-500 italic max-w-[140px] truncate">${row.catatan || '-'}</td>
+            <td class="p-3 text-center">
+              <button onclick="deleteRecord('${row.id}')" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg transition" title="Hapus">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('statTotalRows').innerText = filtered.length;
+      document.getElementById('statTotalBerat').innerHTML = `${grandTotalBerat.toFixed(1)} <span class="text-xs font-normal text-slate-500">kg</span>`;
+      document.getElementById('statTotalPakaian').innerHTML = `${grandTotalPakaian} <span class="text-xs font-normal text-slate-500">pcs</span>`;
+      lucide.createIcons();
+    }
+
+    async function deleteRecord(id) {
+      if (!confirm("Apakah Anda yakin ingin menghapus catatan laundry ini?")) return;
+      if (supabaseClient && !String(id).startsWith('local_')) {
+        await supabaseClient.from('laundry_logs').delete().eq('id', id);
+      } else {
+        let logs = JSON.parse(localStorage.getItem('local_laundry_logs') || '[]');
+        logs = logs.filter(item => item.id !== id);
+        localStorage.setItem('local_laundry_logs', JSON.stringify(logs));
+      }
+      fetchDataFromSupabase();
+    }
+
+    function resetForm() {
+      document.getElementById('laundryForm').reset();
+      document.getElementById('inputTanggal').valueAsDate = new Date();
+      document.getElementById('lblTotalBerat').innerText = '0.0';
+      loadSantriOptions();
+    }
+
+    function switchTab(tab) {
+      if (tab === 'form') {
+        document.getElementById('tabForm').classList.remove('hidden');
+        document.getElementById('tabData').classList.add('hidden');
+        document.getElementById('tabFormBtn').className = "py-3 px-6 rounded-2xl text-xs sm:text-sm font-bold transition bg-[#0B3C2D] text-white shadow-sm flex items-center justify-center gap-2";
+        document.getElementById('tabDataBtn').className = "py-3 px-6 rounded-2xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-white flex items-center justify-center gap-2";
+      } else {
+        document.getElementById('tabForm').classList.add('hidden');
+        document.getElementById('tabData').classList.remove('hidden');
+        document.getElementById('tabDataBtn').className = "py-3 px-6 rounded-2xl text-xs sm:text-sm font-bold transition bg-[#0B3C2D] text-white shadow-sm flex items-center justify-center gap-2";
+        document.getElementById('tabFormBtn').className = "py-3 px-6 rounded-2xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-white flex items-center justify-center gap-2";
+      }
+    }
+
+    // EKSPOR CSV DETAIL (BERDASARKAN RENTANG TANGGAL)
+    function exportToCSV() {
+      const exportData = getFilteredData();
+      if (exportData.length === 0) return alert("Tidak ada data dalam rentang tanggal filter tersebut untuk diekspor!");
+
+      const headers = [
+        "Tanggal", "Kamar", "Kategori", "Nama Santri", "Berat Wajib (Kg)", "Berat Tambahan (Kg)", "Total Berat (Kg)",
+        "Gamis Putih", "Gamis Abu", "Gamis Hitam", "Gamis Berwarna", "Kemeja", "Celana Panjang", "Celana Training",
+        "Kaos Lgn Panjang", "Kaos Lgn Pendek", "Selimut", "Sprei Kasur", "Jaket", "Handuk", "Celana Dalam",
+        "Kaos Kaki", "Peci", "Kaos Dalam", "Sarung Batik", "Rincian Cuci", "Total Biaya", "Catatan"
+      ];
+
+      const rows = exportData.map(r => [
+        r.tanggal || '', r.kamar || '', r.kategori || '', `"${String(r.nama || '').replace(/"/g, '""')}"`,
+        r.berat_wajib || 0, r.berat_tambahan || 0, r.total_berat || 0,
+        r.gamis_putih || 0, r.gamis_abu || 0, r.gamis_hitam || 0, r.gamis_berwarna || 0,
+        r.kemeja || 0, r.celana_panjang || 0, r.celana_training || 0, r.kaos_lengan_panjang || 0,
+        r.kaos_lengan_pendek || 0, r.selimut || 0, r.sprei_kasur || 0, r.jaket || 0,
+        r.handuk || 0, r.celana_dalam || 0, r.kaos_kaki || 0, r.peci || 0,
+        r.kaos_dalam || 0, r.sarung_batik || 0, `"${String(r.rincian_cuci || '').replace(/"/g, '""')}"`, r.total_biaya || 0, `"${String(r.catatan || '').replace(/"/g, '""')}"`
+      ]);
+
+      const startDate = document.getElementById('filterStartDate').value || 'Awal';
+      const endDate = document.getElementById('filterEndDate').value || 'Akhir';
+      const csvContent = "data:text/csv;charset=utf-8,\uFEFF"
+        + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `Laporan_Laundry_Detail_${startDate}_sd_${endDate}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // EKSPOR CSV REKAP TOTAL BERAT PER NAMA SANTRI & ASRAMA
+    function exportRekapSantriCSV() {
+      const filtered = getFilteredData();
+      if (filtered.length === 0) {
+        return alert("Tidak ada data dalam rentang tanggal filter tersebut untuk direkap!");
+      }
+
+      const rekapMap = {};
+      filtered.forEach(row => {
+        const nama = row.nama || 'Tanpa Nama';
+        const kamar = row.kamar || '-';
+        const key = `${nama}__${kamar}`;
+
+        let rowPakaian = 0;
+        itemFields.forEach(item => {
+          rowPakaian += parseInt(row[item.id] || 0);
+        });
+
+        if (!rekapMap[key]) {
+          rekapMap[key] = {
+            nama,
+            kamar,
+            jumlahTransaksi: 0,
+            totalBerat: 0,
+            totalPakaian: 0,
+            totalBiaya: 0
+          };
+        }
+
+        rekapMap[key].jumlahTransaksi += 1;
+        rekapMap[key].totalBerat += parseFloat(row.total_berat || 0);
+        rekapMap[key].totalPakaian += rowPakaian;
+        rekapMap[key].totalBiaya += parseFloat(row.total_biaya || 0);
+      });
+
+      const rekapList = Object.values(rekapMap).sort((a, b) => {
+        if (a.kamar !== b.kamar) return a.kamar.localeCompare(b.kamar);
+        return a.nama.localeCompare(b.nama);
+      });
+
+      const startDate = document.getElementById('filterStartDate').value || 'Awal';
+      const endDate = document.getElementById('filterEndDate').value || 'Akhir';
+
+      const headers = [
+        "No", "Nama Santri", "Asrama / Kamar", "Jumlah Transaksi", "Total Berat (Kg)", "Total Pakaian (Pcs)", "Total Biaya (Rp)", "Periode"
+      ];
+
+      const rows = rekapList.map((r, idx) => [
+        idx + 1,
+        `"${String(r.nama).replace(/"/g, '""')}"`,
+        `"${String(r.kamar).replace(/"/g, '""')}"`,
+        r.jumlahTransaksi,
+        r.totalBerat.toFixed(1),
+        r.totalPakaian,
+        r.totalBiaya,
+        `"${startDate} s/d ${endDate}"`
+      ]);
+
+      const csvContent = "data:text/csv;charset=utf-8,\uFEFF"
+        + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `Rekap_Laundry_Per_Santri_${startDate}_sd_${endDate}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  </script>
+</body>
+</html>
