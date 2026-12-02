@@ -5,19 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Portal Digital Laundry - Pesantren Al Bashiroh Purwakarta</title>
 
-  <!-- Favicon Logo Laundry Emas -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%230B3C2D' stroke='%23D4AF37' stroke-width='4'/><path d='M30 28 h40 v48 a6 6 0 0 1 -6 6 h-28 a6 6 0 0 1 -6 -6 z' fill='none' stroke='%23D4AF37' stroke-width='4'/><circle cx='50' cy='56' r='14' fill='none' stroke='%23D4AF37' stroke-width='4'/><circle cx='50' cy='56' r='6' fill='%23D4AF37'/><circle cx='38' cy='36' r='3' fill='%23D4AF37'/><circle cx='46' cy='36' r='3' fill='%23D4AF37'/></svg>">
 
-  <!-- Fonts & Tailwind CSS CDN -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Lucide Icons & Supabase Client -->
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <!-- STYLE CSS TERGABUNG -->
   <style>
     :root {
       --color-primary: #0B3C2D;
@@ -66,10 +62,8 @@
 </head>
 <body class="bg-[#FBF9F4] text-slate-800 font-sans min-h-screen pb-16">
 
-  <!-- TOP DECORATIVE STRIP -->
   <div class="h-2 bg-gradient-to-r from-[#0B3C2D] via-[#D4AF37] to-[#0B3C2D]"></div>
 
-  <!-- MAIN WRAPPER CARD -->
   <div class="max-w-4xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6 space-y-5">
 
     <!-- HERO HEADER -->
@@ -126,7 +120,6 @@
 
     <!-- MAIN FORM & TABEL CARD -->
     <div class="bg-white rounded-3xl shadow-sm border border-[#E8E2CE] overflow-hidden">
-      <!-- Navigation Tabs -->
       <div class="border-b border-[#E8E2CE] bg-[#F7F5EE] p-3 flex justify-center items-center gap-3">
         <button id="tabFormBtn" onclick="switchTab('form')" class="py-3 px-6 rounded-2xl text-xs sm:text-sm font-bold transition bg-[#0B3C2D] text-white shadow-sm flex items-center justify-center gap-2">
           <i data-lucide="plus-circle" class="w-4 h-4"></i> Form Input Laundry
@@ -153,6 +146,9 @@
             <select id="inputKamar" onchange="loadSantriOptions()" class="w-full px-4 py-3 bg-[#FBF9F4] border border-[#E8E2CE] rounded-xl text-sm font-semibold text-[#0B3C2D] focus:ring-2 focus:ring-[#0B3C2D] outline-none">
               <option value="Al-Madinah">Al-Madinah</option>
               <option value="Makkah">Makkah</option>
+              <option value="BASRAH">BASRAH</option>
+              <option value="KUFAH">KUFAH</option>
+              <option value="PALESTINA">PALESTINA</option>
               <option value="Lainnya">Lainnya / Umum</option>
             </select>
           </div>
@@ -257,6 +253,9 @@
               <option value="">Semua Kamar</option>
               <option value="Al-Madinah">Al-Madinah</option>
               <option value="Makkah">Makkah</option>
+              <option value="BASRAH">BASRAH</option>
+              <option value="KUFAH">KUFAH</option>
+              <option value="PALESTINA">PALESTINA</option>
               <option value="Lainnya">Lainnya</option>
             </select>
 
@@ -279,7 +278,7 @@
           <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
             <span class="text-[11px] text-slate-500 italic">* Pilih bulan atau rentang tanggal untuk total & ekspor laporan</span>
             <div class="flex flex-wrap gap-2">
-              <button onclick="fetchDataFromSupabase()" class="px-3 py-1.5 bg-white border border-[#E8E2CE] hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1 transition">
+              <button onclick="fetchDataFromSupabase(); loadSantriOptions();" class="px-3 py-1.5 bg-white border border-[#E8E2CE] hover:bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1 transition">
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh
               </button>
               <button onclick="exportToCSV()" class="px-4 py-1.5 bg-[#0B3C2D] hover:bg-[#134E3A] text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
@@ -292,7 +291,6 @@
           </div>
         </div>
 
-        <!-- TABEL DATA -->
         <div class="overflow-x-auto border border-[#E8E2CE] rounded-2xl">
           <table class="w-full text-left text-xs border-collapse">
             <thead class="bg-[#0B3C2D] text-white uppercase text-[10px] tracking-wider whitespace-nowrap">
@@ -342,6 +340,9 @@
             <select id="editKamar" class="w-full px-3 py-2 bg-[#FBF9F4] border border-[#E8E2CE] rounded-xl text-xs font-semibold text-[#0B3C2D] outline-none">
               <option value="Al-Madinah">Al-Madinah</option>
               <option value="Makkah">Makkah</option>
+              <option value="BASRAH">BASRAH</option>
+              <option value="KUFAH">KUFAH</option>
+              <option value="PALESTINA">PALESTINA</option>
               <option value="Lainnya">Lainnya</option>
             </select>
           </div>
@@ -406,7 +407,6 @@
     </div>
   </div>
 
-  <!-- SCRIPT JAVASCRIPT TERGABUNG -->
   <script>
     const itemFields = [
       { id: 'gamis_putih', label: 'Gamis Putih' },
@@ -431,6 +431,7 @@
 
     let supabaseClient = null;
     let localLogs = [];
+    let allSantriData = [];
 
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('inputTanggal').valueAsDate = new Date();
@@ -518,37 +519,41 @@
       if (kamar === 'Lainnya') {
         select.classList.add('hidden');
         customInput.classList.remove('hidden');
-        return;
       } else {
         select.classList.remove('hidden');
         customInput.classList.add('hidden');
       }
 
-      let namesList = [];
       if (supabaseClient) {
         try {
           const { data, error } = await supabaseClient
             .from('santri')
-            .select('nama')
-            .eq('kamar', kamar)
+            .select('nama, kamar, status')
             .order('nama', { ascending: true });
 
-          if (!error && data) {
-            namesList = data.map(item => item.nama);
+          if (!error && Array.isArray(data)) {
+            allSantriData = data;
           }
         } catch (err) {
           console.error("Fetch santri gagal", err);
         }
       }
 
+      const aktifSantri = allSantriData.filter(s => !s.status || String(s.status).toLowerCase() === 'aktif');
+      document.getElementById('statTotalSantri').innerText = aktifSantri.length;
+
+      const filteredSantri = aktifSantri
+        .filter(s => String(s.kamar || '').toLowerCase() === String(kamar || '').toLowerCase())
+        .map(s => s.nama);
+
       select.innerHTML = '<option value="">-- Pilih Nama Santri --</option>';
-      if (namesList.length === 0) {
+      if (filteredSantri.length === 0) {
         const opt = document.createElement('option');
         opt.value = "";
-        opt.textContent = "(Tabel 'santri' kosong / Belum dibuat di Supabase)";
+        opt.textContent = `(Belum ada santri aktif di kamar ${kamar})`;
         select.appendChild(opt);
       } else {
-        namesList.forEach(nama => {
+        filteredSantri.forEach(nama => {
           const opt = document.createElement('option');
           opt.value = nama;
           opt.textContent = nama;
@@ -560,8 +565,6 @@
       optCustom.value = "__CUSTOM__";
       optCustom.textContent = "+ Input Nama Lain...";
       select.appendChild(optCustom);
-
-      document.getElementById('statTotalSantri').innerText = namesList.length;
     }
 
     function handleNamaSelectChange() {
@@ -684,7 +687,7 @@
 
       return localLogs.filter(row => {
         const matchName = row.nama ? row.nama.toLowerCase().includes(keyword) : false;
-        const matchKamar = filterKamar ? row.kamar === filterKamar : true;
+        const matchKamar = filterKamar ? String(row.kamar || '').toLowerCase() === filterKamar.toLowerCase() : true;
 
         let matchDate = true;
         const rowDate = row.tanggal ? String(row.tanggal).slice(0, 10) : '';
