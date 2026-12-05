@@ -786,7 +786,7 @@ const SUPABASE_URL = "https://ijipnnhgbzwatdzbdlek.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXBubmhnYnp3YXRkemJkbGVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgzMjc3NDIsImV4cCI6MjEwMzkwMzc0Mn0.TviHZ5O25ZSif9DawhcywKD9c3d4bv3yGnLPGk6iMAU";
 
 const DOKU_CREATE_PAYMENT_URL = "https://ijipnnhgbzwatdzbdlek.supabase.co/functions/v1/doku-create-topup";
-const DOKU_CHECK_STATUS_URL = "";
+const DOKU_CHECK_STATUS_URL   = "https://ijipnnhgbzwatdzbdlek.supabase.co/functions/v1/doku-check-status";
 
 const DOKU_MERCHANT_NAME = "Kantin / Bendahara Al-Bashiroh";
 const DURASI_TAGIHAN_MENIT = 30;
@@ -797,6 +797,7 @@ const NAMA_TABEL_SANTRI = "Data_Santri";
 const NAMA_TABEL_RIWAYAT = "Log_Transaksi";
 const NAMA_TABEL_SPP = "Tagihan_SPP";
 const BUCKET_STORAGE = "bukti-transfer";
+const STORAGE_KEY_TAGIHAN = "albashiroh_doku_tagihan_aktif";
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
@@ -833,7 +834,7 @@ function bukaDashboard(namaDash) {
 }
 
 // ==========================================
-// 3. FUNGSI BANTUAN
+// 3. FUNGSI BANTUAN & STORAGE TAGIHAN
 // ==========================================
 function tampilkanError(pesan) {
   const el = document.getElementById("pesanError");
@@ -905,6 +906,54 @@ function perbaruiPratinjauBiayaTopup() {
   document.getElementById("previewTotalBayar").textContent = formatRp(totalBayar);
 }
 
+function simpanTagihanAktif(tagihan) {
+  tagihanDokuAktif = tagihan || null;
+  try {
+    if (tagihanDokuAktif) {
+      sessionStorage.setItem(STORAGE_KEY_TAGIHAN, JSON.stringify(tagihanDokuAktif));
+    } else {
+      sessionStorage.removeItem(STORAGE_KEY_TAGIHAN);
+    }
+  } catch (e) {}
+  perbaruiLinkWA();
+}
+
+function muatTagihanAktif(santriId = null, uid = null) {
+  if (tagihanDokuAktif) {
+    if (!santriId || Number(tagihanDokuAktif.santriId) === Number(santriId) || tagihanDokuAktif.uid === uid) {
+      return tagihanDokuAktif;
+    }
+  }
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY_TAGIHAN);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !parsed.invoiceNumber) return null;
+    if (santriId && parsed.santriId && Number(parsed.santriId) !== Number(santriId)) return null;
+    if (uid && parsed.uid && String(parsed.uid) !== String(uid)) return null;
+    tagihanDokuAktif = parsed;
+    return tagihanDokuAktif;
+  } catch (e) {
+    return null;
+  }
+}
+
+function perbaruiLinkWA() {
+  const elWA = document.getElementById("tombolWA");
+  if (!elWA || !dataSantriSaatIni) return;
+  const aktif = muatTagihanAktif(dataSantriSaatIni.ID, uidTerakhir);
+  const infoInvoice = aktif?.invoiceNumber
+    ? "\nNo. Invoice: *" + aktif.invoiceNumber + "* (" + formatRp(aktif.amount) + ")"
+    : "";
+
+  const pesanWA =
+    "_Assalamu'alaikum_ Ustadz.\n\n" +
+    "Izin konfirmasi transaksi DOKU QRIS atas nama santri *" + dataSantriSaatIni.Nama + "* (ID: *" + uidTerakhir + "*)." +
+    infoInvoice + "\n" +
+    "Mohon bantuannya untuk pengecekan di sistem. _Jazakumullahu khairan._";
+  elWA.href = "https://wa.me/" + NOMOR_WA + "?text=" + encodeURIComponent(pesanWA);
+}
+
 // ==========================================
 // 4. CARI DATA SANTRI & SINKRONISASI MUTASI
 // ==========================================
@@ -921,33 +970,6 @@ async function sinkronkanStatusMutasiDiDatabase(invoiceNumber, nominalTopup, san
     }
   } catch (e) {
     console.warn("RPC sinkronisasi mutasi:", e);
-  }
-
-  try {
-    const { data: rows } = await supabaseClient
-      .from(NAMA_TABEL_RIWAYAT)
-      .select("ctid, Status, invoice_number")
-      .eq("ID", santriId);
-
-    if (Array.isArray(rows)) {
-      const target = rows.find((r) => {
-        const inv = String(r.invoice_number || "");
-        const st = String(r.Status || "");
-        return inv === String(invoiceNumber) || st.includes(String(invoiceNumber));
-      });
-      if (target && !String(target.Status || "").toLowerCase().startsWith("sukses top-up doku")) {
-        await supabaseClient
-          .from(NAMA_TABEL_RIWAYAT)
-          .update({
-            invoice_number: String(invoiceNumber),
-            Status: `Sukses Top-Up DOKU | Invoice: ${invoiceNumber}`,
-          })
-          .eq("ID", santriId)
-          .ilike("Status", `%${invoiceNumber}%`);
-      }
-    }
-  } catch (e) {
-    console.warn("Fallback update status mutasi:", e);
   }
 }
 
@@ -976,6 +998,7 @@ async function cariSantri(uid, modeDiam = false) {
     }
 
     let s = santri[0];
+    const tagihanAktif = muatTagihanAktif(s.ID, uid);
 
     let { data: riwayat, error: errR } = await supabaseClient
       .from(NAMA_TABEL_RIWAYAT).select("*").eq("ID", s.ID)
@@ -990,27 +1013,27 @@ async function cariSantri(uid, modeDiam = false) {
 
     sppDataSaatIni = await ambilSpp(s);
 
-    const saldoSebelumnya = dataSantriSaatIni
+    const saldoSebelumnya = dataSantriSaatIni && Number(dataSantriSaatIni.ID) === Number(s.ID)
       ? Number(pick(dataSantriSaatIni, ["Saldo", "saldo"]) || 0)
       : null;
 
     let saldoSekarang = Number(pick(s, ["Saldo", "saldo"]) || 0);
     let daftarRiwayat = riwayat || [];
 
-    const invoiceTerbayar = tagihanDokuAktif && daftarRiwayat.some((r) => {
+    const invoiceTerbayar = tagihanAktif && daftarRiwayat.some((r) => {
       const teks = `${r.Status || ""} ${r.Keterangan || ""} ${r.invoice_number || ""}`.toLowerCase();
-      return teks.includes(String(tagihanDokuAktif.invoiceNumber).toLowerCase()) &&
+      return teks.includes(String(tagihanAktif.invoiceNumber).toLowerCase()) &&
         (teks.includes("sukses") || teks.includes("success") || teks.includes("paid") || teks.includes("lunas") || teks.includes("berhasil"));
     });
 
-    const barisMasihPending = tagihanDokuAktif && daftarRiwayat.some((r) => {
+    const barisMasihPending = tagihanAktif && daftarRiwayat.some((r) => {
       const teks = `${r.Status || ""} ${r.Keterangan || ""} ${r.invoice_number || ""}`.toLowerCase();
-      return teks.includes(String(tagihanDokuAktif.invoiceNumber).toLowerCase()) && teks.includes("pending");
+      return teks.includes(String(tagihanAktif.invoiceNumber).toLowerCase()) && teks.includes("pending");
     });
 
-    if (tagihanDokuAktif && (invoiceTerbayar || (saldoSebelumnya !== null && saldoSekarang > saldoSebelumnya))) {
+    if (tagihanAktif && (invoiceTerbayar || (saldoSebelumnya !== null && saldoSekarang > saldoSebelumnya))) {
       if (barisMasihPending) {
-        await sinkronkanStatusMutasiDiDatabase(tagihanDokuAktif.invoiceNumber, tagihanDokuAktif.amount, s.ID);
+        await sinkronkanStatusMutasiDiDatabase(tagihanAktif.invoiceNumber, tagihanAktif.amount, s.ID);
         const { data: santriSegar } = await supabaseClient.from(NAMA_TABEL_SANTRI).select("*").eq("UID", uid);
         if (santriSegar && santriSegar.length > 0) {
           s = santriSegar[0];
@@ -1032,7 +1055,7 @@ async function cariSantri(uid, modeDiam = false) {
       if (!modeDiam) bukaDashboard("mutasi");
       renderData();
 
-      selesaikanTagihanDokuDiUI(tagihanDokuAktif.invoiceNumber, tagihanDokuAktif.amount, saldoSekarang);
+      selesaikanTagihanDokuDiUI(tagihanAktif.invoiceNumber, tagihanAktif.amount, saldoSekarang);
       return;
     }
 
@@ -1082,12 +1105,7 @@ function renderData() {
   document.getElementById("saldoJajan").textContent = formatRp(pick(dataSantriSaatIni, ["Saldo", "saldo"]));
   document.getElementById("saldoTabungan").textContent = formatRp(pick(dataSantriSaatIni, ["saldo_tabungan", "Saldo_Tabungan"]));
 
-  const pesanWA =
-    "_Assalamu'alaikum_ Ustadz.\n\n" +
-    "Izin konfirmasi transaksi DOKU QRIS atas nama santri *" + dataSantriSaatIni.Nama + "* (ID: *" + uidTerakhir + "*).\n" +
-    "Mohon bantuannya untuk pengecekan di sistem. _Jazakumullahu khairan._";
-  document.getElementById("tombolWA").href = "https://wa.me/" + NOMOR_WA + "?text=" + encodeURIComponent(pesanWA);
-
+  perbaruiLinkWA();
   renderMutasiSection();
   renderSpp();
 }
@@ -1282,7 +1300,7 @@ function selesaikanTagihanDokuDiUI(invoiceNumber, amount, saldoBaru) {
     clearInterval(timerCekStatusDoku);
     timerCekStatusDoku = null;
   }
-  tagihanDokuAktif = null;
+  simpanTagihanAktif(null);
   const box = document.getElementById("hasilTagihanDoku");
   if (box) {
     box.classList.remove("hidden");
@@ -1297,33 +1315,49 @@ function selesaikanTagihanDokuDiUI(invoiceNumber, amount, saldoBaru) {
   tampilkanSukses(`✅ Top-Up DOKU ${formatRp(amount)} berhasil masuk ke Saldo Jajan!`);
 }
 
-async function cekStatusDokuManual() {
-  if (!tagihanDokuAktif) return;
+async function cekStatusDokuManual(isSilent = false) {
+  const aktif = muatTagihanAktif(dataSantriSaatIni?.ID, uidTerakhir);
+  if (!aktif) {
+    if (!isSilent && uidTerakhir && !sedangMencari) await cariSantri(uidTerakhir, true);
+    return;
+  }
+
+  let sudahMasukDariEndpoint = false;
+
   if (DOKU_CHECK_STATUS_URL) {
     try {
       const res = await fetch(DOKU_CHECK_STATUS_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY,
+          "Authorization": `Bearer ${SUPABASE_KEY}`,
+        },
         body: JSON.stringify({
-          invoice_number: tagihanDokuAktif.invoiceNumber,
-          santri_id: dataSantriSaatIni?.ID,
-          uid: uidTerakhir,
+          invoice_number: aktif.invoiceNumber,
+          nominal: aktif.amount,
+          santri_id: dataSantriSaatIni?.ID ?? aktif.santriId,
+          uid: uidTerakhir ?? aktif.uid,
         }),
       });
       if (res.ok) {
-        const hasil = await res.json();
+        const hasil = await res.json().catch(() => ({}));
         const st = String(hasil?.status || hasil?.transaction?.status || "").toUpperCase();
-        if (st === "SUCCESS" || st === "PAID" || st === "COMPLETED") {
-          await cariSantri(uidTerakhir, true);
-          return;
+        if (st === "SUCCESS" || st === "PAID" || st === "COMPLETED" || hasil?.confirmed === true) {
+          sudahMasukDariEndpoint = true;
         }
       }
     } catch (e) {
       console.warn("Cek status DOKU via endpoint gagal:", e);
     }
   }
+
   if (uidTerakhir && !sedangMencari) {
     await cariSantri(uidTerakhir, true);
+  }
+
+  if (!isSilent && !sudahMasukDariEndpoint && muatTagihanAktif(dataSantriSaatIni?.ID, uidTerakhir)) {
+    tampilkanError(`⏳ Pembayaran untuk invoice ${aktif.invoiceNumber} belum tercatat sukses di sistem. Jika sudah dibayar, coba cek lagi beberapa saat atau hubungi admin WA.`);
   }
 }
 
@@ -1397,7 +1431,13 @@ async function buatTagihanDoku() {
         invoice_number: finalInvoice,
       }]);
 
-    tagihanDokuAktif = { invoiceNumber: finalInvoice, amount: base };
+    simpanTagihanAktif({
+      invoiceNumber: finalInvoice,
+      amount: base,
+      santriId: dataSantriSaatIni.ID,
+      uid: uidTerakhir,
+    });
+
     const expiredJam = new Date(Date.now() + DURASI_TAGIHAN_MENIT * 60 * 1000)
       .toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" });
 
@@ -1452,7 +1492,7 @@ async function buatTagihanDoku() {
       </div>
 
       <div class="doku-action-row">
-        <button type="button" class="btn-secondary" onclick="cekStatusDokuManual()">🔄 Cek Status Pembayaran</button>
+        <button type="button" class="btn-secondary" onclick="cekStatusDokuManual(false)">🔄 Cek Status Pembayaran</button>
       </div>
 
       <div class="warn-box" style="margin-top:12px; margin-bottom:0; text-align:left;">
@@ -1464,8 +1504,8 @@ async function buatTagihanDoku() {
 
     if (timerCekStatusDoku) clearInterval(timerCekStatusDoku);
     timerCekStatusDoku = setInterval(() => {
-      if (uidTerakhir && !sedangMencari && tagihanDokuAktif) {
-        cariSantri(uidTerakhir, true);
+      if (uidTerakhir && !sedangMencari && muatTagihanAktif(dataSantriSaatIni?.ID, uidTerakhir)) {
+        cekStatusDokuManual(true);
       }
     }, 5000);
   } catch (err) {
@@ -1577,3 +1617,128 @@ perbaruiPratinjauBiayaTopup();
 </script>
 </body>
 </html>
+```[cite: 1]
+
+---
+
+## 2. SQL Database (`konfirmasi_topup_doku`) — Tempel di Supabase SQL Editor
+
+Fungsi ini mengunci baris transaksi/santri dengan `FOR UPDATE` dan mencatat `invoice_number` yang sudah sukses di tabel `doku_invoices_paid` agar tidak pernah menambah saldo dua kali.
+
+```sql
+-- 1. Pastikan kolom invoice_number ada di Log_Transaksi
+ALTER TABLE public."Log_Transaksi"
+  ADD COLUMN IF NOT EXISTS invoice_number text;
+
+-- 2. Tabel idempotency agar 1 invoice tidak pernah menambah saldo 2x
+CREATE TABLE IF NOT EXISTS public.doku_invoices_paid (
+  invoice_number text PRIMARY KEY,
+  santri_id bigint NOT NULL,
+  nominal bigint NOT NULL,
+  paid_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- 3. Fungsi atomik konfirmasi top-up DOKU & penambahan saldo santri
+CREATE OR REPLACE FUNCTION public.konfirmasi_topup_doku(
+  p_invoice_number text,
+  p_nominal bigint,
+  p_santri_id bigint
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_nominal bigint;
+  v_saldo_baru bigint;
+BEGIN
+  IF p_invoice_number IS NULL OR btrim(p_invoice_number) = '' THEN
+    RETURN jsonb_build_object('ok', false, 'reason', 'empty_invoice');
+  END IF;
+
+  -- Cek apakah invoice sudah pernah diproses
+  IF EXISTS (
+    SELECT 1 FROM public.doku_invoices_paid WHERE invoice_number = p_invoice_number
+  ) THEN
+    SELECT COALESCE("Saldo", 0)
+      INTO v_saldo_baru
+      FROM public."Data_Santri"
+     WHERE "ID" = p_santri_id;
+
+    RETURN jsonb_build_object(
+      'ok', true,
+      'already_paid', true,
+      'invoice_number', p_invoice_number,
+      'saldo_baru', COALESCE(v_saldo_baru, 0)
+    );
+  END IF;
+
+  -- Kunci baris santri
+  PERFORM 1
+     FROM public."Data_Santri"
+    WHERE "ID" = p_santri_id
+      FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RETURN jsonb_build_object('ok', false, 'reason', 'santri_not_found');
+  END IF;
+
+  -- Ambil nominal dari Log_Transaksi jika ada, fallback ke p_nominal
+  SELECT COALESCE(NULLIF("Nominal", 0), p_nominal)
+    INTO v_nominal
+    FROM public."Log_Transaksi"
+   WHERE "ID" = p_santri_id
+     AND (
+       invoice_number = p_invoice_number
+       OR COALESCE("Status", '') ILIKE '%' || p_invoice_number || '%'
+     )
+   ORDER BY ctid DESC
+   LIMIT 1;
+
+  v_nominal := COALESCE(v_nominal, p_nominal, 0);
+  IF v_nominal <= 0 THEN
+    RETURN jsonb_build_object('ok', false, 'reason', 'invalid_nominal');
+  END IF;
+
+  -- Catat invoice lunas (idempotency guard)
+  INSERT INTO public.doku_invoices_paid (invoice_number, santri_id, nominal)
+  VALUES (p_invoice_number, p_santri_id, v_nominal);
+
+  -- Update status mutasi yang pending menjadi sukses
+  UPDATE public."Log_Transaksi"
+     SET invoice_number = p_invoice_number,
+         "Nominal" = v_nominal,
+         "Status" = 'Sukses Top-Up DOKU | Invoice: ' || p_invoice_number
+   WHERE "ID" = p_santri_id
+     AND (
+       invoice_number = p_invoice_number
+       OR COALESCE("Status", '') ILIKE '%' || p_invoice_number || '%'
+     );
+
+  -- Jika baris pending belum sempat masuk karena race condition, buat baris sukses baru
+  IF NOT FOUND THEN
+    INSERT INTO public."Log_Transaksi" ("ID", "Nominal", "Status", invoice_number)
+    VALUES (
+      p_santri_id,
+      v_nominal,
+      'Sukses Top-Up DOKU | Invoice: ' || p_invoice_number,
+      p_invoice_number
+    );
+  END IF;
+
+  -- Tambah saldo jajan santri
+  UPDATE public."Data_Santri"
+     SET "Saldo" = COALESCE("Saldo", 0) + v_nominal
+   WHERE "ID" = p_santri_id
+  RETURNING COALESCE("Saldo", 0) INTO v_saldo_baru;
+
+  RETURN jsonb_build_object(
+    'ok', true,
+    'already_paid', false,
+    'invoice_number', p_invoice_number,
+    'nominal_masuk', v_nominal,
+    'saldo_baru', COALESCE(v_saldo_baru, 0)
+  );
+END;
+$$;
