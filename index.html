@@ -713,7 +713,7 @@
         <div id="pratinjauBiayaTopup" class="fee-preview-box">
           <div class="fee-preview-row"><span>Nominal Top-Up Saldo:</span><b id="previewNominal">Rp 0</b></div>
           <div class="fee-preview-row"><span>1% utk biaya admin:</span><b id="previewAdminFee">Rp 0</b></div>
-          <div class="fee-preview-total"><span>Total Bayar QRIS DOKU:</span><span id="previewTotalBayar">Rp 0</span></div>
+          <div class="fee-preview-total"><span>Total Bayar QRIS DOKU:</span><span id="previewTotalBayar">Rp 0</b></div>
         </div>
 
         <button type="button" id="btnBuatTagihanDoku" class="btn-primary">⚡ Buat Tagihan DOKU QRIS</button>
@@ -1083,11 +1083,8 @@ function renderData() {
   document.getElementById("saldoTabungan").textContent = formatRp(pick(dataSantriSaatIni, ["saldo_tabungan", "Saldo_Tabungan"]));
 
   const pesanWA =
-    "_Assalamu'alaikum_ Ustadz.
-
-" +
-    "Izin konfirmasi transaksi DOKU QRIS atas nama santri *" + dataSantriSaatIni.Nama + "* (ID: *" + uidTerakhir + "*).
-" +
+    "_Assalamu'alaikum_ Ustadz.\n\n" +
+    "Izin konfirmasi transaksi DOKU QRIS atas nama santri *" + dataSantriSaatIni.Nama + "* (ID: *" + uidTerakhir + "*).\n" +
     "Mohon bantuannya untuk pengecekan di sistem. _Jazakumullahu khairan._";
   document.getElementById("tombolWA").href = "https://wa.me/" + NOMOR_WA + "?text=" + encodeURIComponent(pesanWA);
 
