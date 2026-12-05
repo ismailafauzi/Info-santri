@@ -191,7 +191,9 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
+      text-decoration: none;
     }
 
     .btn-secondary:hover { background: #ecfdf5; }
@@ -435,8 +437,8 @@
       color: var(--primary-dark);
     }
 
-    /* KARTU TAGIHAN QRIS KODE UNIK */
-    .qris-invoice-box {
+    /* KARTU TAGIHAN DOKU */
+    .doku-invoice-box {
       background: #f0fdf4;
       border: 1.5px solid #86efac;
       border-radius: var(--radius-md);
@@ -445,7 +447,7 @@
       text-align: center;
     }
 
-    .qris-nominal-highlight {
+    .doku-nominal-highlight {
       font-size: 1.5rem;
       font-weight: 800;
       color: var(--primary-dark);
@@ -453,7 +455,7 @@
       letter-spacing: 0.5px;
     }
 
-    .qris-img {
+    .doku-qr-img {
       width: 210px;
       max-width: 100%;
       height: auto;
@@ -463,6 +465,14 @@
       padding: 8px;
       margin: 10px auto;
       display: block;
+    }
+
+    .doku-action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 10px;
     }
 
     /* TABEL */
@@ -542,7 +552,7 @@
     </div>
     <h1>Portal Tabungan & Mutasi Santri</h1>
     <h2>Pondok Pesantren Al-Bashiroh Purwakarta</h2>
-    <p>Pantau saldo, top-up uang saku, dan tagihan SPP secara real-time</p>
+    <p>Pantau saldo, top-up uang saku via DOKU, dan tagihan SPP secara real-time</p>
   </div>
 
   <!-- FORM PENCARIAN UID -->
@@ -597,7 +607,7 @@
       </button>
       <button type="button" class="nav-tab-btn" id="tabBtn-topup" onclick="bukaDashboard('topup')">
         <span class="icon">📲</span>
-        <span class="label">Top-Up QRIS</span>
+        <span class="label">Top-Up DOKU</span>
       </button>
       <button type="button" class="nav-tab-btn" id="tabBtn-spp" onclick="bukaDashboard('spp')">
         <span class="icon">🧾</span>
@@ -651,12 +661,12 @@
       <div id="tidakAdaRiwayat" class="info-box hidden">📭 Belum ada riwayat transaksi untuk kartu ini.</div>
     </div>
 
-    <!-- ==================== DASHBOARD 2: TOP-UP QRIS KODE UNIK ==================== -->
+    <!-- ==================== DASHBOARD 2: TOP-UP VIA DOKU ==================== -->
     <div id="dash-topup" class="dashboard-panel hidden">
       <div class="dashboard-card">
-        <div class="section-title">📲 Top-Up Uang Saku via QRIS (Kode Unik)</div>
+        <div class="section-title">📲 Top-Up Uang Saku via DOKU</div>
         <div class="section-subtitle">
-          Sistem akan menambahkan <b>3 digit kode unik</b> agar pembayaran terdeteksi otomatis oleh listener notifikasi (MacroDroid).
+          Buat tagihan pembayaran resmi melalui <b>DOKU</b>. Status pembayaran diperbarui otomatis melalui <i>webhook/callback</i> DOKU.
         </div>
 
         <label class="form-label" style="margin-top:8px;">Pilih Nominal Cepat</label>
@@ -672,10 +682,10 @@
         <label for="inputNominalTopup" class="form-label">Atau Masukkan Nominal (Min. Rp 10.000)</label>
         <input type="number" id="inputNominalTopup" class="input-regular" min="10000" step="1000" placeholder="Contoh: 50000">
 
-        <button type="button" id="btnBuatTagihanQris" class="btn-primary">⚡ Buat Tagihan QRIS & Kode Unik</button>
+        <button type="button" id="btnBuatTagihanDoku" class="btn-primary">⚡ Buat Tagihan DOKU</button>
 
-        <!-- AREA HASIL INVOICE QRIS KODE UNIK -->
-        <div id="hasilTagihanQris" class="qris-invoice-box hidden"></div>
+        <!-- AREA HASIL INVOICE DOKU -->
+        <div id="hasilTagihanDoku" class="doku-invoice-box hidden"></div>
       </div>
     </div>
 
@@ -721,7 +731,7 @@
 
         <div class="info-box">
           <b>Panduan Singkat:</b><br>
-          • <b>Top-Up QRIS Kode Unik:</b> Bayar tepat sesuai nominal 3 digit terakhir agar terbaca otomatis oleh sistem.<br>
+          • <b>Top-Up DOKU:</b> Selesaikan pembayaran sesuai invoice/QRIS yang tampil; konfirmasi masuk otomatis lewat notifikasi DOKU.<br>
           • <b>Upload Bukti TF:</b> Diverifikasi oleh staf keuangan pada jam kerja (08.00 – 16.00 WIB).
         </div>
 
@@ -736,14 +746,18 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ==========================================
-// 1. KONFIGURASI SUPABASE & QRIS KODE UNIK
+// 1. KONFIGURASI SUPABASE & DOKU
 // ==========================================
 const SUPABASE_URL = "https://ijipnnhgbzwatdzbdlek.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXBubmhnYnp3YXRkemJkbGVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgzMjc3NDIsImV4cCI6MjEwMzkwMzc0Mn0.TviHZ5O25ZSif9DawhcywKD9c3d4bv3yGnLPGk6iMAU";
 
-// Ganti URL/path di bawah dengan file gambar QRIS merchant Anda
-const QRIS_IMAGE_URL = "qris-albashiroh.png";
-const QRIS_MERCHANT_NAME = "Kantin / Bendahara Al-Bashiroh";
+// Endpoint backend Anda (misalnya Supabase Edge Function / Vercel / GAS)
+// yang menandatangani request ke DOKU menggunakan Client-Id & Secret-Key di server
+const DOKU_CREATE_PAYMENT_URL = "https://ijipnnhgbzwatdzbdlek.supabase.co/functions/v1/doku-create-topup";
+// Opsional: endpoint backend untuk mengecek status invoice ke DOKU jika diperlukan
+const DOKU_CHECK_STATUS_URL = "";
+
+const DOKU_MERCHANT_NAME = "Kantin / Bendahara Al-Bashiroh";
 const DURASI_TAGIHAN_MENIT = 30;
 const NOMOR_WA = "6285161999315";
 
@@ -759,8 +773,8 @@ let uidTerakhir = null;
 let logDataSaatIni = [];
 let sppDataSaatIni = [];
 let sedangMencari = false;
-let tagihanAktif = null;
-let timerCekStatus = null;
+let tagihanDokuAktif = null;
+let timerCekStatusDoku = null;
 
 const NAMA_BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 
@@ -834,11 +848,12 @@ function formatWaktuTampil(iso) {
   }).format(new Date(iso)).replace(/\./g, ":");
 }
 
-function salinNominal(angka) {
-  const teks = String(angka);
+function salinTeks(teks, label = "Teks") {
+  const str = String(teks || "");
+  if (!str) return;
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(teks).then(() => {
-      tampilkanSukses(`✅ Nominal ${formatRp(angka)} disalin ke clipboard.`);
+    navigator.clipboard.writeText(str).then(() => {
+      tampilkanSukses(`✅ ${label} (${str}) disalin ke clipboard.`);
     }).catch(() => {});
   }
 }
@@ -903,8 +918,14 @@ async function cariSantri(uid, modeDiam = false) {
     renderData();
 
     const saldoSekarang = Number(pick(s, ["Saldo", "saldo"]) || 0);
-    if (tagihanAktif && saldoSebelumnya !== null && saldoSekarang > saldoSebelumnya) {
-      selesaikanTagihanDiUI(tagihanAktif.totalBayar, saldoSekarang);
+    const invoiceTerbayar = tagihanDokuAktif && logDataSaatIni.some((r) => {
+      const teks = `${r.Status || ""} ${r.Keterangan || ""}`.toLowerCase();
+      return teks.includes(String(tagihanDokuAktif.invoiceNumber).toLowerCase()) &&
+        (teks.includes("success") || teks.includes("paid") || teks.includes("lunas") || teks.includes("berhasil"));
+    });
+
+    if (tagihanDokuAktif && (invoiceTerbayar || (saldoSebelumnya !== null && saldoSekarang > saldoSebelumnya))) {
+      selesaikanTagihanDokuDiUI(tagihanDokuAktif.invoiceNumber, tagihanDokuAktif.amount, saldoSekarang);
     }
   } catch (err) {
     console.error("Error Koneksi:", err);
@@ -942,7 +963,7 @@ function renderData() {
 
   const pesanWA =
     "_Assalamu'alaikum_ Ustadz.\n\n" +
-    "Izin konfirmasi transaksi atas nama santri *" + dataSantriSaatIni.Nama + "* (ID: *" + uidTerakhir + "*).\n" +
+    "Izin konfirmasi transaksi DOKU atas nama santri *" + dataSantriSaatIni.Nama + "* (ID: *" + uidTerakhir + "*).\n" +
     "Mohon bantuannya untuk pengecekan di sistem. _Jazakumullahu khairan._";
   document.getElementById("tombolWA").href = "https://wa.me/" + NOMOR_WA + "?text=" + encodeURIComponent(pesanWA);
 
@@ -1116,7 +1137,7 @@ function renderSpp() {
 }
 
 // ==========================================
-// 6. TOP-UP QRIS + KODE UNIK + MACRODROID
+// 6. TOP-UP VIA DOKU (BACKEND + WEBHOOK/CALLBACK)
 // ==========================================
 function pilihNominalTopup(nominal, btnEl) {
   document.getElementById("inputNominalTopup").value = nominal;
@@ -1124,58 +1145,57 @@ function pilihNominalTopup(nominal, btnEl) {
   if (btnEl) btnEl.classList.add("selected");
 }
 
-async function generateKodeUnikAman(nominalDasar) {
-  const batasWaktu = Date.now() - DURASI_TAGIHAN_MENIT * 60 * 1000;
-  let terpakai = new Set();
-
-  try {
-    const { data: pendingRows } = await supabaseClient
-      .from(NAMA_TABEL_RIWAYAT)
-      .select("Nominal, Status, Waktu, Waktu_WIB, created_at")
-      .ilike("Status", "Pending Top-Up QRIS%");
-
-    if (pendingRows && pendingRows.length > 0) {
-      pendingRows.forEach((row) => {
-        const w = new Date(getWaktuRecord(row)).getTime();
-        if (!isNaN(w) && w >= batasWaktu) {
-          terpakai.add(Number(row.Nominal));
-        }
-      });
-    }
-  } catch (_) {}
-
-  for (let i = 0; i < 40; i++) {
-    const kode = Math.floor(100 + Math.random() * 900); // 100 - 999
-    const kandidat = Number(nominalDasar) + kode;
-    if (!terpakai.has(kandidat)) {
-      return { kodeUnik: kode, totalBayar: kandidat };
-    }
+function selesaikanTagihanDokuDiUI(invoiceNumber, amount, saldoBaru) {
+  if (timerCekStatusDoku) {
+    clearInterval(timerCekStatusDoku);
+    timerCekStatusDoku = null;
   }
-
-  const fallbackKode = Math.floor(100 + Math.random() * 900);
-  return { kodeUnik: fallbackKode, totalBayar: Number(nominalDasar) + fallbackKode };
-}
-
-function selesaikanTagihanDiUI(totalBayar, saldoBaru) {
-  if (timerCekStatus) {
-    clearInterval(timerCekStatus);
-    timerCekStatus = null;
-  }
-  tagihanAktif = null;
-  const box = document.getElementById("hasilTagihanQris");
+  tagihanDokuAktif = null;
+  const box = document.getElementById("hasilTagihanDoku");
   if (box) {
     box.classList.remove("hidden");
     box.innerHTML = `
-      <div style="font-size:1.1rem; font-weight:800; color:#065f46;">🎉 Top-Up Berhasil Terverifikasi!</div>
+      <div style="font-size:1.1rem; font-weight:800; color:#065f46;">🎉 Top-Up DOKU Berhasil Terverifikasi!</div>
       <p style="font-size:0.8rem; margin-top:6px;">
-        Pembayaran <b>${formatRp(totalBayar)}</b> telah masuk. Saldo Jajan sekarang: <b>${formatRp(saldoBaru)}</b>.
+        Invoice <b>${esc(invoiceNumber)}</b> senilai <b>${formatRp(amount)}</b> telah masuk.
+        Saldo Jajan sekarang: <b>${formatRp(saldoBaru)}</b>.
       </p>
     `;
   }
-  tampilkanSukses(`✅ Top-Up ${formatRp(totalBayar)} berhasil masuk ke Saldo Jajan!`);
+  tampilkanSukses(`✅ Top-Up DOKU ${formatRp(amount)} berhasil masuk ke Saldo Jajan!`);
 }
 
-async function buatTagihanQris() {
+async function cekStatusDokuManual() {
+  if (!tagihanDokuAktif) return;
+  if (DOKU_CHECK_STATUS_URL) {
+    try {
+      const res = await fetch(DOKU_CHECK_STATUS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          invoice_number: tagihanDokuAktif.invoiceNumber,
+          santri_id: dataSantriSaatIni?.ID,
+          uid: uidTerakhir,
+        }),
+      });
+      if (res.ok) {
+        const hasil = await res.json();
+        const st = String(hasil?.status || hasil?.transaction?.status || "").toUpperCase();
+        if (st === "SUCCESS" || st === "PAID" || st === "COMPLETED") {
+          await cariSantri(uidTerakhir, true);
+          return;
+        }
+      }
+    } catch (e) {
+      console.warn("Cek status DOKU via endpoint gagal:", e);
+    }
+  }
+  if (uidTerakhir && !sedangMencari) {
+    await cariSantri(uidTerakhir, true);
+  }
+}
+
+async function buatTagihanDoku() {
   if (!dataSantriSaatIni) {
     tampilkanError("❌ Data santri belum dimuat.");
     return;
@@ -1187,75 +1207,128 @@ async function buatTagihanQris() {
     return;
   }
 
-  const btn = document.getElementById("btnBuatTagihanQris");
-  const box = document.getElementById("hasilTagihanQris");
+  const btn = document.getElementById("btnBuatTagihanDoku");
+  const box = document.getElementById("hasilTagihanDoku");
   btn.disabled = true;
-  btn.textContent = "⏳ Membuat Kode Unik...";
+  btn.textContent = "⏳ Membuat Tagihan DOKU...";
   tampilkanError(null);
   tampilkanSukses(null);
 
   try {
-    const { kodeUnik, totalBayar } = await generateKodeUnikAman(nominal);
-    const refCode = `QRIS-${dataSantriSaatIni.ID}-${Date.now().toString().slice(-6)}`;
+    const invoiceNumber = `INV-DOKU-${dataSantriSaatIni.ID}-${Date.now()}`;
 
-    const { error } = await supabaseClient
+    const resp = await fetch(DOKU_CREATE_PAYMENT_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY,
+        "Authorization": `Bearer ${SUPABASE_KEY}`,
+      },
+      body: JSON.stringify({
+        invoice_number: invoiceNumber,
+        amount: nominal,
+        santri_id: dataSantriSaatIni.ID,
+        uid: uidTerakhir,
+        customer_name: dataSantriSaatIni.Nama || "Santri Al-Bashiroh",
+        kelas: dataSantriSaatIni.Kelas || "-",
+        channel: "QRIS",
+      }),
+    });
+
+    const dataDoku = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      throw new Error(dataDoku.message || dataDoku.error || `Gagal membuat tagihan DOKU (HTTP ${resp.status})`);
+    }
+
+    const finalInvoice = dataDoku.invoice_number || dataDoku.order?.invoice_number || invoiceNumber;
+    const paymentUrl = dataDoku.payment_url || dataDoku.payment?.url || dataDoku.checkout_url || "";
+    const qrUrl = dataDoku.qr_url || dataDoku.qr_image_url || "";
+    const qrString = dataDoku.qr_string || dataDoku.qr_content || "";
+    const vaNumber = dataDoku.va_number || dataDoku.virtual_account_number || "";
+
+    // Catat tagihan pending di Log_Transaksi agar tercatat di riwayat & memudahkan rekonsiliasi callback DOKU
+    await supabaseClient
       .from(NAMA_TABEL_RIWAYAT)
       .insert([{
         ID: dataSantriSaatIni.ID,
-        Nominal: totalBayar,
-        Status: `Pending Top-Up QRIS | Asli: ${nominal} | Kode: ${kodeUnik} | Ref: ${refCode}`
+        Nominal: nominal,
+        Status: `Pending Top-Up DOKU | Invoice: ${finalInvoice}`
       }]);
-    if (error) throw error;
 
-    tagihanAktif = { totalBayar, nominal, kodeUnik, refCode };
+    tagihanDokuAktif = { invoiceNumber: finalInvoice, amount: nominal };
     const expiredJam = new Date(Date.now() + DURASI_TAGIHAN_MENIT * 60 * 1000)
       .toLocaleTimeString("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" });
+
+    let mediaPembayaranHtml = "";
+    if (qrUrl) {
+      mediaPembayaranHtml += `<img src="${esc(qrUrl)}" alt="QRIS DOKU" class="doku-qr-img">`;
+    } else if (qrString) {
+      const fallbackQrApi = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(qrString)}`;
+      mediaPembayaranHtml += `<img src="${esc(fallbackQrApi)}" alt="QRIS DOKU" class="doku-qr-img">`;
+    }
+
+    if (vaNumber) {
+      mediaPembayaranHtml += `
+        <div style="margin:8px 0; font-size:0.82rem;">
+          Nomor VA / Kode Bayar: <b>${esc(vaNumber)}</b>
+          <button type="button" class="btn-secondary" style="padding:4px 8px; margin-left:6px;" onclick="salinTeks('${esc(vaNumber)}', 'Nomor Bayar')">📋 Salin</button>
+        </div>
+      `;
+    }
+
+    if (paymentUrl) {
+      mediaPembayaranHtml += `
+        <div class="doku-action-row">
+          <a href="${esc(paymentUrl)}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="width:auto; padding:10px 16px; font-size:0.85rem;">
+            🔗 Buka Halaman Pembayaran DOKU
+          </a>
+        </div>
+      `;
+    }
 
     box.classList.remove("hidden");
     box.innerHTML = `
       <div style="font-size:0.75rem; font-weight:700; color:#065f46; text-transform:uppercase;">
-        Scan QRIS & Bayar Nominal Pas
+        Tagihan DOKU Aktif
       </div>
-      <div class="qris-nominal-highlight">${formatRp(totalBayar)}</div>
+      <div class="doku-nominal-highlight">${formatRp(nominal)}</div>
       <div style="font-size:0.74rem; color:#374151; margin-bottom:8px;">
-        Nominal awal: <b>${formatRp(nominal)}</b> + Kode Unik: <b>${kodeUnik}</b>
-      </div>
-      <button type="button" class="btn-secondary" onclick="salinNominal(${totalBayar})">
-        📋 Salin Nominal (${totalBayar})
-      </button>
-
-      <img src="${esc(QRIS_IMAGE_URL)}" alt="QRIS Pembayaran" class="qris-img"
-           onerror="this.style.display='none'; document.getElementById('qrisFallbackNote').classList.remove('hidden');">
-      <div id="qrisFallbackNote" class="warn-box hidden">
-        Gambar QRIS (<code>${esc(QRIS_IMAGE_URL)}</code>) belum ditemukan. Pastikan file gambar QRIS sudah diunggah ke folder yang sama.
+        Invoice: <b>${esc(finalInvoice)}</b>
+        <button type="button" class="btn-secondary" style="padding:3px 8px; margin-left:6px;" onclick="salinTeks('${esc(finalInvoice)}', 'Invoice')">📋 Salin</button>
       </div>
 
-      <div style="font-size:0.78rem; font-weight:700; color:#1f2937; margin-top:4px;">
-        ${esc(QRIS_MERCHANT_NAME)}
+      ${mediaPembayaranHtml}
+
+      <div style="font-size:0.78rem; font-weight:700; color:#1f2937; margin-top:8px;">
+        ${esc(DOKU_MERCHANT_NAME)}
       </div>
       <div style="font-size:0.72rem; color:#6b7280; margin-top:4px;">
-        Berlaku hingga pukul <b>${expiredJam} WIB</b> • Ref: <code>${esc(refCode)}</code>
+        Batas waktu pembayaran: pukul <b>${expiredJam} WIB</b>
+      </div>
+
+      <div class="doku-action-row">
+        <button type="button" class="btn-secondary" onclick="cekStatusDokuManual()">🔄 Cek Status Pembayaran</button>
       </div>
 
       <div class="warn-box" style="margin-top:12px; margin-bottom:0; text-align:left;">
-        <b>Penting:</b> Bayar tepat sampai 3 digit terakhir (<b>${kodeUnik}</b>). Setelah notifikasi masuk ke HP listener (MacroDroid) dan terproses, saldo akan otomatis terupdate.
+        <b>Informasi:</b> Setelah pembayaran selesai di DOKU, notifikasi <i>callback</i> akan memperbarui status transaksi dan saldo santri secara otomatis.
       </div>
     `;
 
-    tampilkanSukses("✅ Tagihan QRIS dengan kode unik berhasil dibuat.");
+    tampilkanSukses("✅ Tagihan DOKU berhasil dibuat.");
 
-    if (timerCekStatus) clearInterval(timerCekStatus);
-    timerCekStatus = setInterval(() => {
-      if (uidTerakhir && !sedangMencari) {
+    if (timerCekStatusDoku) clearInterval(timerCekStatusDoku);
+    timerCekStatusDoku = setInterval(() => {
+      if (uidTerakhir && !sedangMencari && tagihanDokuAktif) {
         cariSantri(uidTerakhir, true);
       }
     }, 6000);
   } catch (err) {
-    console.error("Error buat tagihan QRIS:", err);
-    tampilkanError("⚠️ Gagal membuat tagihan QRIS: " + (err.message || err));
+    console.error("Error buat tagihan DOKU:", err);
+    tampilkanError("⚠️ Gagal membuat tagihan DOKU: " + (err.message || err));
   } finally {
     btn.disabled = false;
-    btn.textContent = "⚡ Buat Tagihan QRIS & Kode Unik";
+    btn.textContent = "⚡ Buat Tagihan DOKU";
   }
 }
 
@@ -1333,7 +1406,7 @@ document.getElementById("uidInput").addEventListener("keydown", (e) => {
   if (e.key === "Enter") { e.preventDefault(); if (!sedangMencari) document.getElementById("btnCari").click(); }
 });
 
-document.getElementById("btnBuatTagihanQris").addEventListener("click", buatTagihanQris);
+document.getElementById("btnBuatTagihanDoku").addEventListener("click", buatTagihanDoku);
 
 document.getElementById("btnSubmitUpload").addEventListener("click", () => {
   if (!dataSantriSaatIni) {
