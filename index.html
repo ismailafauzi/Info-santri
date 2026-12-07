@@ -694,7 +694,7 @@
       <div class="dashboard-card">
         <div class="section-title">📲 Top-Up Uang Saku via DOKU (QRIS)</div>
         <div class="section-subtitle">
-          Pembayaran khusus <b>QRIS</b> melalui <b>DOKU</b> dengan tambahan <b>1% utk biaya admin</b>. Status pembayaran diperbarui otomatis melalui <i>webhook/callback</i> DOKU.
+          Pembayaran khusus <b>QRIS</b> melalui <b>DOKU</b> (biaya admin <b>Rp 600</b> untuk Rp 10.000–Rp 100.000, dan <b>1%</b> untuk di atas Rp 100.000; saldo masuk tetap nominal yang dipilih). Status pembayaran diperbarui otomatis melalui <i>webhook/callback</i> DOKU.
         </div>
 
         <label class="form-label" style="margin-top:8px;">Pilih Nominal Cepat</label>
@@ -712,7 +712,7 @@
 
         <div id="pratinjauBiayaTopup" class="fee-preview-box">
           <div class="fee-preview-row"><span>Nominal Top-Up Saldo:</span><b id="previewNominal">Rp 0</b></div>
-          <div class="fee-preview-row"><span>1% utk biaya admin:</span><b id="previewAdminFee">Rp 0</b></div>
+          <div class="fee-preview-row"><span id="previewAdminLabel">Biaya admin:</span><b id="previewAdminFee">Rp 0</b></div>
           <div class="fee-preview-total"><span>Total Bayar QRIS DOKU:</span><span id="previewTotalBayar">Rp 0</b></div>
         </div>
 
@@ -765,7 +765,7 @@
 
         <div class="info-box">
           <b>Panduan Singkat:</b><br>
-          • <b>Top-Up DOKU QRIS:</b> Selesaikan pembayaran QRIS sesuai invoice yang tampil (termasuk 1% utk biaya admin); konfirmasi masuk otomatis lewat notifikasi DOKU.<br>
+          • <b>Top-Up DOKU QRIS:</b> Selesaikan pembayaran QRIS sesuai invoice yang tampil (biaya admin Rp 600 untuk Rp 10.000–Rp 100.000, atau 1% untuk di atas Rp 100.000; saldo masuk tetap nominal yang dipilih); konfirmasi masuk otomatis lewat notifikasi DOKU.<br>
           • <b>Upload Bukti TF:</b> Diverifikasi oleh staf keuangan pada jam kerja (08.00 – 16.00 WIB).
         </div>
 
@@ -790,7 +790,9 @@ const DOKU_CHECK_STATUS_URL   = "https://ijipnnhgbzwatdzbdlek.supabase.co/functi
 
 const DOKU_MERCHANT_NAME = "Kantin / Bendahara Al-Bashiroh";
 const DURASI_TAGIHAN_MENIT = 30;
-const ADMIN_FEE_RATE = 0.01; // 1% utk biaya admin
+const FLAT_FEE_THRESHOLD = 100000; // <= 100.000 kena biaya tetap Rp 600
+const FLAT_ADMIN_FEE = 600;
+const ADMIN_FEE_RATE = 0.01; // > 100.000 kena 1%
 const NOMOR_WA = "6285161999315";
 
 const NAMA_TABEL_SANTRI = "Data_Santri";
@@ -893,15 +895,26 @@ function salinTeks(teks, label = "Teks") {
 
 function hitungRincianBiayaDoku(nominalDasar) {
   const base = Math.max(0, Math.round(Number(nominalDasar || 0)));
-  const adminFee = Math.round(base * ADMIN_FEE_RATE);
+  if (base <= 0) {
+    return {
+      base: 0,
+      adminFee: 0,
+      totalBayar: 0,
+      feeLabel: "Biaya admin",
+    };
+  }
+  const isFlat = base <= FLAT_FEE_THRESHOLD;
+  const adminFee = isFlat ? FLAT_ADMIN_FEE : Math.round(base * ADMIN_FEE_RATE);
+  const feeLabel = isFlat ? "Biaya admin Rp 600" : "1% utk biaya admin";
   const totalBayar = base + adminFee;
-  return { base, adminFee, totalBayar };
+  return { base, adminFee, totalBayar, feeLabel };
 }
 
 function perbaruiPratinjauBiayaTopup() {
   const rawVal = Number(document.getElementById("inputNominalTopup").value || 0);
-  const { base, adminFee, totalBayar } = hitungRincianBiayaDoku(rawVal);
+  const { base, adminFee, totalBayar, feeLabel } = hitungRincianBiayaDoku(rawVal);
   document.getElementById("previewNominal").textContent = formatRp(base);
+  document.getElementById("previewAdminLabel").textContent = `${feeLabel}:`;
   document.getElementById("previewAdminFee").textContent = formatRp(adminFee);
   document.getElementById("previewTotalBayar").textContent = formatRp(totalBayar);
 }
@@ -1286,7 +1299,7 @@ function renderSpp() {
 }
 
 // ==========================================
-// 6. TOP-UP VIA DOKU (QRIS + BIAYA ADMIN 1%)
+// 6. TOP-UP VIA DOKU (QRIS + BIAYA ADMIN)
 // ==========================================
 function pilihNominalTopup(nominal, btnEl) {
   document.getElementById("inputNominalTopup").value = nominal;
@@ -1373,7 +1386,7 @@ async function buatTagihanDoku() {
     return;
   }
 
-  const { base, adminFee, totalBayar } = hitungRincianBiayaDoku(nominal);
+  const { base, adminFee, totalBayar, feeLabel } = hitungRincianBiayaDoku(nominal);
 
   const btn = document.getElementById("btnBuatTagihanDoku");
   const box = document.getElementById("hasilTagihanDoku");
@@ -1397,8 +1410,7 @@ async function buatTagihanDoku() {
         amount: base,
         base_amount: base,
         admin_fee: adminFee,
-        admin_fee_rate: ADMIN_FEE_RATE,
-        admin_fee_label: "1% utk biaya admin",
+        admin_fee_label: feeLabel,
         total_amount: totalBayar,
         santri_id: dataSantriSaatIni.ID,
         uid: uidTerakhir,
@@ -1421,6 +1433,7 @@ async function buatTagihanDoku() {
     const vaNumber = dataDoku.va_number || dataDoku.virtual_account_number || "";
     const serverTotalBayar = Number(dataDoku.total_amount || dataDoku.order?.amount || totalBayar);
     const serverAdminFee = Number(dataDoku.admin_fee ?? adminFee);
+    const labelBiayaTampil = dataDoku.fee_label || feeLabel;
 
     await supabaseClient
       .from(NAMA_TABEL_RIWAYAT)
@@ -1475,7 +1488,7 @@ async function buatTagihanDoku() {
       </div>
       <div class="doku-nominal-highlight">${formatRp(serverTotalBayar)}</div>
       <div style="font-size:0.74rem; color:#374151; margin-bottom:6px;">
-        Saldo Masuk: <b>${formatRp(base)}</b> • 1% utk biaya admin: <b>${formatRp(serverAdminFee)}</b>
+        Saldo Masuk: <b>${formatRp(base)}</b> • ${esc(labelBiayaTampil)}: <b>${formatRp(serverAdminFee)}</b>
       </div>
       <div style="font-size:0.74rem; color:#374151; margin-bottom:8px;">
         Invoice: <b>${esc(finalInvoice)}</b>
@@ -1496,7 +1509,7 @@ async function buatTagihanDoku() {
       </div>
 
       <div class="warn-box" style="margin-top:12px; margin-bottom:0; text-align:left;">
-        <b>Informasi:</b> Pembayaran QRIS termasuk <b>1% utk biaya admin</b>. Setelah pembayaran selesai di DOKU, status mutasi dan saldo santri akan diperbarui otomatis.
+        <b>Informasi:</b> Pembayaran QRIS termasuk <b>${esc(labelBiayaTampil)}</b> (saldo masuk tetap ${formatRp(base)}). Setelah pembayaran selesai di DOKU, status mutasi dan saldo santri akan diperbarui otomatis.
       </div>
     `;
 
